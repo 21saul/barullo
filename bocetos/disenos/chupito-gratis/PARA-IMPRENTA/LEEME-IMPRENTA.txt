@@ -1,0 +1,35 @@
+﻿BARULLO · CHUPITO GRATIS: ARCHIVOS PARA IMPRENTA
+=================================================
+
+ARCHIVO A ENVIAR: barullo-chupito-gratis-IMPRENTA.pdf
+
+  Páginas:          2. Página 1 = anverso («VALE POR UN CHUPITO GRATIS»).
+                    Página 2 = reverso (logo sobre el mosaico).
+  Tamaño final:     90 × 55 mm (tarjeta).
+  Sangrado:         3 mm por lado. El PDF mide 96 × 61 mm y lleva TrimBox
+                    (corte) y BleedBox (sangrado) definidos.
+  Resolución:       imágenes a 1200 ppp.
+  Vectorial:        logo, textos e icono de Instagram. Los textos van en
+                    curvas, no hay fuentes que instalar.
+  Color:            RGB con perfil sRGB incrustado. Si la imprenta trabaja
+                    en CMYK, puede convertirlo con su perfil (normalmente
+                    FOGRA39 / ISO Coated v2). Si lo prefieren, se les
+                    prepara la versión CMYK con el perfil que indiquen.
+  Marcas de corte:  el PDF principal no las lleva. Si las piden, hay que
+                    enviar barullo-chupito-gratis-IMPRENTA-con-marcas-de-corte.pdf
+                    (mismo diseño, en hoja de 116 × 81 mm con marcas).
+  Margen seguro:    todos los textos quedan a más de 3,9 mm del corte.
+                    Lo único que llega al borde es la medalla y el mosaico,
+                    que están hechos para sangrar.
+
+OTROS ARCHIVOS (POR SI LOS PIDEN)
+
+  barullo-chupito-anverso-sangrado-1200ppp.png   96 × 61 mm, 4535 × 2882 px
+  barullo-chupito-reverso-sangrado-1200ppp.png   96 × 61 mm, 4535 × 2882 px
+  barullo-chupito-anverso-1200ppp.png            90 × 55 mm, 4252 × 2598 px (sin sangrado)
+  barullo-chupito-reverso-1200ppp.png            90 × 55 mm, 4252 × 2598 px (sin sangrado)
+  Los mismos cuatro archivos en .jpg (misma medida y resolución, calidad
+  100 sin submuestreo de color, perfil sRGB incrustado), por si la imprenta
+  pide JPG en lugar de PNG. El PNG es sin pérdidas; el JPG, prácticamente
+  idéntico a la vista.
+  barullo-logo-rojo-vectorial.svg                logo en vector, rojo #E2261C

@@ -46,7 +46,11 @@ export type IconName =
   | "MessageCircle"
   | "Maximize"
   | "Clock3"
-  | "Sparkle";
+  | "Sparkle"
+  | "Download"
+  | "Flame"
+  | "Mic"
+  | "SlidersHorizontal";
 
 const SHAPES: Record<IconName, ReactNode> = {
   ArrowLeft: <><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></>,
@@ -91,6 +95,10 @@ const SHAPES: Record<IconName, ReactNode> = {
   Maximize: <><path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" /></>,
   Clock3: <><circle cx="12" cy="12" r="10" /><path d="M12 6v6h4" /></>,
   Sparkle: <><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /></>,
+  Download: <><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></>,
+  Flame: <><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></>,
+  Mic: <><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></>,
+  SlidersHorizontal: <><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></>,
 };
 
 /**

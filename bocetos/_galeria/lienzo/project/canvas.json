@@ -1,0 +1,82 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-24T23:35:46Z"
+ },
+ "title": "Bocetos Barullo",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1760,
+   "title": "Bocetos · índice"
+  },
+  "Logo.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 6010,
+   "title": "Logo"
+  },
+  "Mascota.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1830,
+   "title": "Mascota"
+  },
+  "Animaciones.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 3826,
+   "title": "Animaciones web"
+  },
+  "Carteles.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 3834,
+   "title": "Carteles"
+  },
+  "Fotos.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 3672,
+   "title": "Fotos"
+  },
+  "Propuestas-medallas.dc.html": {
+   "x": 0,
+   "y": 1880,
+   "w": 1440,
+   "h": 2700,
+   "title": "Medallas rojas · 12 nuevas"
+  },
+  "Cartel-conguchu.dc.html": {
+   "x": 0,
+   "y": 4660,
+   "w": 1440,
+   "h": 1420,
+   "title": "Cartel · DJ Conguchu envasado"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Logo.dc.html",
+  "Mascota.dc.html",
+  "Animaciones.dc.html",
+  "Carteles.dc.html",
+  "Fotos.dc.html",
+  "Propuestas-medallas.dc.html",
+  "Cartel-conguchu.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

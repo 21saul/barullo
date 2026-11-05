@@ -259,7 +259,9 @@ function MonthTicket({ night: n, priority }: { night: StripNight; priority: bool
           alt={n.flyer.alt}
           fill
           sizes="(min-width: 1280px) 31vw, (min-width: 1024px) 38vw, (min-width: 640px) 58vw, 86vw"
-          priority={priority}
+          // Sin `priority`: con él Next precargaba estos flyers (bajo el pliegue en escritorio) antes que el riad, que es
+          // la imagen principal. `eager` los pide en cuanto los encuentra, sin adelantarlos.
+          loading={priority ? "eager" : "lazy"}
           draggable={false}
           className="object-cover transition-transform duration-500 ease-[var(--ease-soft)] group-hover:scale-[1.04]"
         />
@@ -271,14 +273,14 @@ function MonthTicket({ night: n, priority }: { night: StripNight; priority: bool
         )}
         <div className="absolute inset-x-4 bottom-3">
           <p className="flex items-center gap-2.5">
-            <span className="data text-[3rem] font-black leading-[0.85] text-acid">{n.day}</span>
+            <span className="wide text-[3.5rem] leading-[0.8] text-acid">{n.day}</span>
             <span className="text-xs font-black leading-tight tracking-[0.1em] text-ash">
               {n.today ? "HOY" : n.weekday}
               <br />
               {n.month}
             </span>
           </p>
-          <h3 className="caps mt-2 text-xl leading-tight text-milk text-balance">
+          <h3 className="wide mt-2 text-[2rem] uppercase leading-none text-milk text-balance">
             <Link href={`/eventos/${n.slug}`} draggable={false} className="after:absolute after:inset-0 after:content-['']">
               {n.title}
             </Link>

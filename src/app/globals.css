@@ -70,6 +70,54 @@
   --animate-marquee: marquee 30s linear infinite;
   --animate-sheen: sheen 4.5s ease-in-out infinite;
   --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  /* Héroe «El riad»: el neón zumba y a ratos parpadea; la medalla espejo suelta destellos. */
+  --animate-neon: neon 9s linear infinite;
+  --animate-glint: glint 3.6s ease-in-out infinite;
+  --animate-blink: blink 3s linear infinite;
+  /* Los puntos del riad en móvil laten un poco: sin etiqueta, es lo que dice «esto se pulsa». */
+  --animate-beat: beat 2.2s ease-in-out infinite;
+}
+
+@keyframes neon {
+  0%, 100% { opacity: 0.85; }
+  40% { opacity: 1; }
+  61% { opacity: 1; }
+  62% { opacity: 0.25; }
+  63% { opacity: 0.95; }
+  64.5% { opacity: 0.35; }
+  66% { opacity: 1; }
+  80% { opacity: 0.9; }
+}
+/* El riad: un neón que zumba. Cada 3 s el «apagado» se deja ver un instante (0,45 = el neón a poco más de la mitad). */
+@keyframes blink {
+  0%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  86.5% {
+    opacity: 0.12;
+  }
+  88% {
+    opacity: 0.35;
+  }
+  90.5% {
+    opacity: 0;
+  }
+}
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+
+@keyframes glint {
+  0%, 62%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  72% { opacity: 1; transform: scale(1) rotate(45deg); }
+  84% { opacity: 0; transform: scale(0.4) rotate(90deg); }
 }
 
 @keyframes pulse-dot {
@@ -98,8 +146,11 @@ html {
   background: var(--color-void);
   overflow-x: hidden;
   scroll-behavior: smooth;
-  /* La cabecera es fija: sin esto, los anclajes dejan el título debajo. */
-  scroll-padding-top: 7.5rem;
+  /* La cabecera es fija (margen seguro, 4 rem de barra y 1 px de filete: 73 px): sin esto, los anclajes dejan el título debajo. No más
+     que eso: al navegar, Next sólo deja el scroll quieto si el primer elemento de la página empieza por debajo de
+     este valor; con 7,5 rem el héroe (a 93 px) no lo cumplía y la agenda aterrizaba con el héroe fuera de pantalla.
+     Lo que necesite más aire (las filas bajo la cabecera pegajosa del mes) lo pone con scroll-mt. */
+  scroll-padding-top: calc(max(0.5rem, env(safe-area-inset-top)) + 4rem + 1px);
 }
 
 body {
@@ -177,6 +228,85 @@ summary {
     .reveal-2 { animation-range: entry 15% cover 42%; }
     .reveal-3 { animation-range: entry 15% cover 49%; }
   }
+}
+
+/* ===========================================================================
+   Viaje de cámara (components/home/travel.tsx). Al salir de una página por un
+   viaje, lo que hay bajo el héroe se apaga (y el texto del héroe, que la capa
+   del vídeo va a tapar). La página nueva se monta bajo la capa nada más
+   arrancar el vídeo y se queda a oscuras (main.landing); cuando el vídeo
+   acaba, en el mismo cuadro, aparece (main.arrive): el fijo del héroe, ya con
+   sus velos, es el último fotograma; lo que la banda del vídeo no cubría de
+   la caja (franjas arriba y abajo, en pantallas más altas que 2,4:1) se abre
+   desde la banda, y el texto y lo de debajo suben detrás. `main > section ~ *`
+   es todo lo que va después del primer bloque (el héroe).
+   =========================================================================== */
+main.depart > section ~ *,
+main.depart > section:first-of-type .hero-rise,
+main.depart > section:first-of-type .hero-veil {
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-soft);
+}
+/* El fondo del héroe de sección se abre y se cierra entre la caja entera y la banda que cubre el vídeo del viaje
+   (--strip-top / --strip-bottom, en px, los pone travel.tsx en main). El valor base es el que hace posible la
+   transición: de `none` a `inset()` no se interpola. */
+.hero-backdrop {
+  clip-path: inset(0 0 0 0);
+}
+main.depart > section:first-of-type .hero-backdrop {
+  clip-path: inset(var(--strip-top, 0px) 0 var(--strip-bottom, 0px) 0);
+  transition: clip-path 0.45s var(--ease-soft);
+}
+/* Con el vídeo del viaje ya en pantalla (main.travel, desde su primer fotograma), el plano de salida se apaga debajo:
+   la ventana del vídeo se desliza hasta la banda de destino, que no mide lo mismo, y lo que asomaba de ese plano
+   fuera de la ventana quedaba a la vista todo el viaje. Con retardo: la capa tarda hasta 0,45 s en ser opaca y
+   debajo tiene que seguir el plano. */
+main.travel > section:first-of-type [data-riad-stage],
+main.travel > section:first-of-type .hero-backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.4s var(--ease-soft) 0.4s,
+    clip-path 0.45s var(--ease-soft);
+}
+/* La página nueva, montada en mitad del viaje: nada a la vista hasta que el vídeo acaba (tampoco el texto del héroe,
+   que subiría a escondidas: sube al aterrizar). */
+main.landing > * {
+  opacity: 0;
+}
+main.landing .hero-rise > * {
+  animation: none;
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translate3d(0, 0.75rem, 0); }
+  to { opacity: 1; transform: none; }
+}
+main.arrive > section ~ * {
+  animation: arrive 0.9s var(--ease-soft) 0.12s both;
+}
+/* El héroe de llegada: el fijo, con sus velos, es el último fotograma del vídeo (la capa funde esos mismos velos
+   sobre el vídeo al final del viaje); el fondo se abre desde la banda del vídeo hasta la caja entera y el texto sube
+   detrás. Sin viaje, velos y texto están como siempre. */
+@keyframes open-strips {
+  to { clip-path: inset(0 0 0 0); }
+}
+main.arrive > section:first-of-type .hero-backdrop {
+  clip-path: inset(var(--strip-top, 0px) 0 var(--strip-bottom, 0px) 0);
+  animation: open-strips 0.5s var(--ease-soft) both;
+}
+@keyframes veil-in {
+  from { opacity: 0; }
+}
+main.arrive > section:first-of-type .hero-rise > * { animation-delay: 0.25s; }
+main.arrive > section:first-of-type .hero-rise > *:nth-child(2) { animation-delay: 0.33s; }
+main.arrive > section:first-of-type .hero-rise > *:nth-child(3) { animation-delay: 0.43s; }
+main.arrive > section:first-of-type .hero-rise > *:nth-child(4) { animation-delay: 0.53s; }
+/* La home al volver: el último fotograma es el render sin la luz de la bola ni los puntos, que se encienden poco a poco.
+   Se funde cada capa de luz por separado: una opacidad en su contenedor aislaría la mezcla (plus-lighter) y el vídeo de
+   la bola, casi negro, taparía la escena mientras dura el fundido. */
+main.arrive [data-riad-stage] video,
+main.arrive [data-riad-stage] img.mix-blend-plus-lighter,
+main.arrive [data-riad-stage] > nav {
+  animation: veil-in 1.2s var(--ease-soft) 0.1s both;
 }
 
 /* ===========================================================================
@@ -303,22 +433,13 @@ summary {
    v2 — piezas del sistema de cartel
    =========================================================================== */
 
-/* Titular en Anton: héroes, cabeceras de sección, CTA y footer. Un solo peso: sin negrita sintética aunque el
+/* Titular en Anton. Un solo peso: sin negrita sintética aunque el
    componente lleve `font-black`. */
 @utility wide {
   font-family: var(--font-display);
   font-weight: 400 !important;
   font-synthesis: none;
   letter-spacing: 0.015em;
-}
-
-/* Título menor (tarjetas, avisos, listados): Nunito muy gruesa en
-   mayúsculas, para no gastar Anton en todo. */
-@utility caps {
-  font-family: var(--font-sans);
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 /* Dato corto (fecha, hora, sala, precio): Nunito gruesa con cifras tabulares. */
@@ -539,3 +660,4 @@ summary {
 @media (prefers-reduced-motion: reduce) {
   .sello-golpe { animation: none; transform: rotate(-8deg); }
 }
+

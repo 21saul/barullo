@@ -8,6 +8,7 @@
     "studio": "remotion studio",
     "render:hero": "node scripts/render-loop.mjs hero",
     "render:character": "node scripts/render-loop.mjs character",
+    "render:agenda": "node scripts/render-loop.mjs agenda",
     "render:character-pink": "node scripts/render-loop.mjs pink",
     "render:character-vector": "node scripts/render-loop.mjs vector",
     "render:story": "node scripts/render-template.mjs StoryEvent",

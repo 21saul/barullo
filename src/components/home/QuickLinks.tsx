@@ -34,7 +34,7 @@ export function QuickLinks() {
                   className="absolute right-4 top-4 text-dust transition-colors group-hover:text-void sm:right-5 sm:top-5"
                 />
                 <span>
-                  <span className="caps block text-xl leading-tight text-milk group-hover:text-void sm:text-2xl">
+                  <span className="wide block text-[1.75rem] uppercase leading-none text-milk group-hover:text-void sm:text-4xl">
                     {l.label}
                   </span>
                   <span className="mt-1.5 block text-[13px] font-semibold leading-snug text-ash group-hover:text-void/80 sm:text-sm">

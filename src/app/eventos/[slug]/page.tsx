@@ -90,7 +90,8 @@ export default async function EventoPage({ params }: PageProps<"/eventos/[slug]"
           flyer nítido y la ficha. */}
       <div className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10" aria-hidden="true">
-          <Image src={event.flyer.src} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-45 blur-3xl" />
+          {/* Fondo difuminado: a 640 px y calidad baja sobra (con blur-3xl no se nota) y deja de ser la imagen más grande de la carga. */}
+          <Image src={event.flyer.src} alt="" fill sizes="640px" quality={40} className="scale-125 object-cover opacity-45 blur-3xl" />
           <div className="absolute inset-0 bg-gradient-to-b from-void/40 via-void/80 to-void" />
         </div>
 
@@ -180,7 +181,7 @@ export default async function EventoPage({ params }: PageProps<"/eventos/[slug]"
               )}
             >
               <div className="min-w-0">
-                <p className={cn(a.isHeadliner ? "wide text-[clamp(2.25rem,9vw,4rem)] uppercase leading-none" : "caps text-xl leading-tight")}>
+                <p className={cn("wide uppercase leading-none", a.isHeadliner ? "text-[clamp(2.25rem,9vw,4rem)]" : "text-3xl")}>
                   {a.name}
                 </p>
                 {a.role && (

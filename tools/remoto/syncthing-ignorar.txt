@@ -1,0 +1,19 @@
+// Barullo: lo que NO se sincroniza entre el PC principal y el remoto (ver docs/pc-remoto.md).
+// Este fichero es la fuente: los scripts st-config-* lo copian al .stignore de cada lado.
+
+// Dependencias y compilaciones: cada PC genera las suyas (npm install, next build).
+(?d)node_modules
+(?d).next
+(?d).turbo
+(?d)__pycache__
+(?d)*.pyc
+(?d)*.tsbuildinfo
+
+// Git vive solo en el PC principal: dos PCs tocando .git a la vez pueden corromperlo.
+/.git
+
+// Basura de sistema.
+(?d)Thumbs.db
+(?d)desktop.ini
+(?d).DS_Store
+(?d)~$*

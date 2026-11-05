@@ -31,6 +31,12 @@
       "skillPath": "plugin/skills/blender-lighting/SKILL.md",
       "computedHash": "96a78dc02fe28689f402eea1f6dfa437e6cbe66d5af5cc5f87939b921154e8c9"
     },
+    "blender-materials": {
+      "source": "roble3/cc-blender-skill",
+      "sourceType": "github",
+      "skillPath": "plugin/skills/blender-materials/SKILL.md",
+      "computedHash": "e79dfce8cfb30b7e90f93c05a837853aa0b94e3b312d7310e17f67ecc33f5a1e"
+    },
     "blender-mcp": {
       "source": "vladmdgolam/agent-skills",
       "sourceType": "github",
@@ -48,6 +54,12 @@
       "sourceType": "github",
       "skillPath": "plugin/skills/blender-pro-workflow/SKILL.md",
       "computedHash": "58cce30305755cd0229996834fb9e7b7ee43f0565f7c05984cff335ec68bcd27"
+    },
+    "blender-rendering": {
+      "source": "roble3/cc-blender-skill",
+      "sourceType": "github",
+      "skillPath": "plugin/skills/blender-rendering/SKILL.md",
+      "computedHash": "4269dffb51f0fe39ee0e1f11c50ec1c35ad78f00c920363a898eee0f1110e744"
     },
     "character-artist": {
       "source": "arjun988/blender-skills",
@@ -72,6 +84,12 @@
       "sourceType": "github",
       "skillPath": ".claude/skills/rigging/SKILL.md",
       "computedHash": "7d56f08b40c4d2a65e7ba8b495a13d6e4d521e1c65e79c038ccd5344744f4e11"
+    },
+    "scenario-blender-geometry-nodes": {
+      "source": "scenario-labs/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dcc/blender/scenario-blender-geometry-nodes/SKILL.md",
+      "computedHash": "26a273d5841bc40dec63b0fe008766aa4b3e00f4396e158efe2da6acb3c440a7"
     },
     "ui-ux-pro-max": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",

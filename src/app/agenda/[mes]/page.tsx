@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { parse, isValid } from "date-fns";
 import { SITE } from "@/content/site";
-import { getEventsByMonth, getUpcomingMonths } from "@/lib/events";
+import { AGENDA_CABINA, AGENDA_HERO } from "@/content/heroes";
+import { getEventsByMonth, getUpcomingEvents, getUpcomingMonths } from "@/lib/events";
+import { filterCounts } from "@/lib/agenda";
 import { monthYear } from "@/lib/dates";
 import { itemListJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 import { EventList } from "@/components/events/EventRow";
+import { AgendaFilters } from "@/components/events/AgendaFilters";
+import { MonthNav } from "@/components/events/MonthNav";
+import { MonthRuler } from "@/components/events/MonthRuler";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageHero, HeroLink } from "@/components/ui/PageHero";
-import { AgendaScene } from "@/components/events/AgendaScene";
+import { StillHero } from "@/components/ui/StillHero";
 export const revalidate = 1800;
 
 /**
@@ -56,6 +61,9 @@ export default async function MesPage({ params }: PageProps<"/agenda/[mes]">) {
 
   const events = await getEventsByMonth(mes);
   if (events.length === 0) notFound();
+  const months = await getUpcomingMonths();
+  const total = (await getUpcomingEvents()).length;
+  const cabina = AGENDA_CABINA.ready;
 
   const label = monthYear(date);
   const Label = label.charAt(0).toUpperCase() + label.slice(1);
@@ -72,7 +80,10 @@ export default async function MesPage({ params }: PageProps<"/agenda/[mes]">) {
       />
 
       <PageHero
-        scene={<AgendaScene events={events} />}
+        backdrop={cabina ? undefined : AGENDA_HERO}
+        scene={cabina ? <StillHero backdrop={AGENDA_CABINA} /> : undefined}
+        compact={cabina}
+        alt={cabina ? AGENDA_CABINA.alt : "Los carteles de las próximas noches de Barullo pegados en una pared, bajo el neón rojo del club"}
         eyebrow={`Agenda · ${SITE.city}`}
         title={Label}
         titleClassName="text-[clamp(3.5rem,15vw,9.5rem)]"
@@ -88,18 +99,23 @@ export default async function MesPage({ params }: PageProps<"/agenda/[mes]">) {
         <HeroLink href="/agenda">Toda la agenda</HeroLink>
       </PageHero>
 
-      <div className="relative">
-        <Section className="pt-6" id="fechas">
-          <Breadcrumbs
-            items={[
-              { label: "Inicio", href: "/" },
-              { label: "Agenda", href: "/agenda" },
-              { label: Label },
-            ]}
-          />
+      <Section className="pt-6" id="fechas">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", href: "/" },
+            { label: "Agenda", href: "/agenda" },
+            { label: Label },
+          ]}
+        />
+        <AgendaFilters
+          counts={filterCounts(events)}
+          months={<MonthNav months={months} total={total} current={mes} />}
+        >
+          {/* La regla del mes entero, encima de la lista: aquí no hay cabecera de mes. */}
+          <MonthRuler month={date} events={events} className="hidden pt-4 md:flex" />
           <EventList events={events} priorityCount={3} />
-        </Section>
-      </div>
+        </AgendaFilters>
+      </Section>
     </>
   );
 }

@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico móvil</title>
+<style>body{margin:0;padding:16px;background:#111;color:#eee;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}h1{font-size:18px;margin:0 0 12px}pre{white-space:pre-wrap;word-break:break-word;margin:0}</style></head>
+<body><h1>Barullo · diagnóstico móvil</h1><pre id="o">cargando…</pre>
+<script>
+const o=document.getElementById('o');const L=[];const put=(k,v)=>{L.push(k+': '+v);o.textContent=L.join('\n')};
+const nav=navigator;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+put('navegador',nav.userAgent);
+put('pantalla',screen.width+'x'+screen.height+' @'+devicePixelRatio+'  viewport '+innerWidth+'x'+innerHeight);
+put('formato riad',matchMedia('(min-width: 640px)').matches?'wide':'narrow (móvil)');
+put('reducir movimiento',matchMedia('(prefers-reduced-motion: reduce)').matches?'SÍ ← apaga animaciones y viajes':'no');
+const c=nav.connection;
+put('connection',c?('saveData='+c.saveData+' effectiveType='+c.effectiveType+' downlink='+c.downlink+'Mb/s rtt='+c.rtt+'ms'):'no disponible (Safari/iOS)');
+put('plus-lighter',CSS.supports('mix-blend-mode','plus-lighter'));
+put('animation-timeline',CSS.supports('animation-timeline','view()'));
+const v=document.createElement('video');
+put('canPlay vp9/webm',v.canPlayType('video/webm; codecs="vp9"')||'no');
+put('canPlay h264/mp4',v.canPlayType('video/mp4; codecs="avc1.640028"')||'no');
+put('canPlay av1/webm',v.canPlayType('video/webm; codecs="av01.0.08M.10"')||'no');
+const mk=src=>{const a=document.createElement('video');a.muted=true;a.playsInline=true;a.setAttribute('playsinline','');a.preload='auto';a.src=src;a.style.cssText='width:0;height:0;visibility:hidden;position:fixed';document.body.appendChild(a);return a};
+const st=w=>`readyState=${w.readyState} buffered=${w.buffered.length?w.buffered.end(0).toFixed(2)+'/'+(w.duration||0).toFixed(2):'vacío'}`;
+(async()=>{
+ try{const i=await nav.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/webm; codecs="av01.0.08M.10"',width:1920,height:1080,bitrate:8e6,framerate:60}});
+  put('AV1 10-bit 60fps',`supported=${i.supported} smooth=${i.smooth} powerEfficient=${i.powerEfficient}`);}catch(e){put('AV1 10-bit 60fps','error '+e.name)}
+ const a=mk('/media/brand/hero-riad-v5-movil-disco.mp4');a.loop=true;
+ try{await a.play();await wait(1500);put('autoplay vídeo muted',a.currentTime>0?'OK (avanza)':'play() OK pero no avanza (¿bajo consumo?)');}catch(e){put('autoplay vídeo muted','BLOQUEADO '+e.name+' ← sin vídeos ni viajes');}
+ const t0=performance.now();let b=null;
+ try{const r=await fetch('/media/brand/riad-travel-agenda-movil-v2.mp4?d='+Date.now());b=await r.blob();const s=(performance.now()-t0)/1000;put('bajar clip viaje móvil',(b.size/1e6).toFixed(1)+' MB en '+s.toFixed(1)+' s = '+(b.size*8/1e6/s).toFixed(1)+' Mb/s');}catch(e){put('bajar clip viaje móvil','ERROR '+e)}
+ if(b){const w=mk(URL.createObjectURL(b));await wait(2500);put('clip en memoria, sin tocar',st(w)+(w.readyState>=3&&w.buffered.length===1&&w.buffered.end(0)>=w.duration-0.05?' ← ENTERO (el viaje arrancaría)':' ← NO cuenta como entero'));
+  try{await w.play();await wait(1500);put('clip en memoria, play()',st(w)+' t='+w.currentTime.toFixed(2)+(w.currentTime>0?' OK':' NO AVANZA'));w.pause();}catch(e){put('clip en memoria, play()','BLOQUEADO '+e.name)}}
+ const t1=performance.now();try{await fetch('/agenda',{cache:'no-store'});put('TTFB+HTML /agenda',((performance.now()-t1)/1000).toFixed(2)+' s');}catch(e){put('TTFB /agenda','ERROR '+e)}
+ put('fin','listo');
+})();
+</script></body></html>

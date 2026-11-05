@@ -64,7 +64,7 @@ function useDeferredVideo() {
   return show;
 }
 
-export function BrandHero({ loop, alt }: { loop: BrandLoop; alt: string }) {
+export function BrandHero({ loop, alt, sizes = "(max-width: 640px) 100vw, 1400px" }: { loop: BrandLoop; alt: string; sizes?: string }) {
   const show = useDeferredVideo();
   const [wide, setWide] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
@@ -106,7 +106,7 @@ export function BrandHero({ loop, alt }: { loop: BrandLoop; alt: string }) {
           alt={alt}
           fill
           priority
-          sizes="(max-width: 640px) 100vw, 1400px"
+          sizes={sizes}
           className="object-cover"
         />
         {show && wide !== null && (

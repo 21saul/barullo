@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const svg = fs.readFileSync('public/media/brand/diablillo/diablillo.svg', 'utf8');
+const html = `<!doctype html><html><body style="margin:0;background:transparent"><div style="width:1200px;height:1200px">${svg.replace('width="600" height="600"', 'width="1200" height="1200"')}</div></body></html>`;
+const browser = await chromium.launch({ executablePath: 'C:/Users/Veintiuno/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe' });
+const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
+await page.setContent(html);
+await page.screenshot({ path: 'C:/Users/Veintiuno/barullo-render/lata/tex/diablillo-1200.png', omitBackground: true });
+await browser.close();
+console.log('ok');

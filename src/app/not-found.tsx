@@ -1,13 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+
+/** Sin esto el 404 heredaba el título y el canonical de la home. */
+export const metadata: Metadata = {
+  title: "Página no encontrada",
+  robots: { index: false, follow: false },
+};
 export default function NotFound() {
   return (
     <section className="relative flex min-h-[70dvh] items-center overflow-hidden px-5 pt-10 sm:px-8">
       <div className="relative mx-auto w-full max-w-xl text-center">
-        <p className="wide text-acid text-8xl leading-none sm:text-9xl">
+        <p className="wide uppercase text-acid text-8xl font-black leading-none sm:text-9xl">
           404
         </p>
-        <h1 className="caps mt-8 text-2xl leading-tight text-milk sm:text-3xl">
+        <h1 className="mt-6 wide uppercase text-3xl font-black text-milk sm:text-4xl">
           Esta noche no existe
         </h1>
         <p className="mt-4 text-ash">

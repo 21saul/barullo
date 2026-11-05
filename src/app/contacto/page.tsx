@@ -5,7 +5,8 @@ import { breadcrumbJsonLd, organizationJsonLd, JsonLd } from "@/lib/seo";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Section } from "@/components/ui/Section";
 import { PageHero, HeroLink } from "@/components/ui/PageHero";
-import { CONTACTO_HERO } from "@/content/heroes";
+import { CONTACTO_HERO, CONTACTO_TAQUILLA } from "@/content/heroes";
+import { StillHero } from "@/components/ui/StillHero";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { SelloMedalla } from "@/components/brand/SelloMedalla";
@@ -43,6 +44,7 @@ const VIAS: { icon: IconName; title: string; text: string; href: string; cta: st
 ];
 
 export default function ContactoPage() {
+  const taquilla = CONTACTO_TAQUILLA.ready;
   return (
     <>
       <JsonLd data={organizationJsonLd()} />
@@ -54,8 +56,10 @@ export default function ContactoPage() {
       />
 
       <PageHero
-        backdrop={CONTACTO_HERO}
-        alt="El neón rojo de Barullo encendido sobre la pared de bloques de vidrio del club"
+        backdrop={taquilla ? undefined : CONTACTO_HERO}
+        scene={taquilla ? <StillHero backdrop={CONTACTO_TAQUILLA} /> : undefined}
+        compact={taquilla}
+        alt={taquilla ? CONTACTO_TAQUILLA.alt : "El neón rojo de Barullo encendido sobre la pared de bloques de vidrio del club"}
         eyebrow="Booking · propuestas · prensa"
         title="Contacto"
         lead={<p>Escríbenos a quien toque y te contestamos en un par de días.</p>}
@@ -75,7 +79,7 @@ export default function ContactoPage() {
                   <Icon name={v.icon} size={24} />
                 </span>
                 <span className="mt-8 block">
-                  <span className="caps block text-2xl leading-tight text-milk group-hover:text-void">{v.title}</span>
+                  <span className="wide block text-4xl uppercase leading-none text-milk group-hover:text-void">{v.title}</span>
                   <span className="mt-2 block leading-snug text-ash group-hover:text-void/75">{v.text}</span>
                   <span className="mt-5 inline-flex items-center gap-1.5 break-all font-extrabold text-milk group-hover:text-void">
                     {v.cta}

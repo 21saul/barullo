@@ -42,12 +42,12 @@ export function EventTicket({ event, priority = false }: { event: ClubEvent; pri
           <p className={cn("text-[11px] font-extrabold uppercase", today ? "text-acid" : "text-ash")}>
             {today ? "Hoy" : shortDate(event.date).split(" ")[0]}
           </p>
-          <p className="data text-3xl font-black leading-none text-milk">{event.date.getDate()}</p>
+          <p className="wide text-3xl leading-none text-milk">{event.date.getDate()}</p>
         </div>
       </div>
 
       <div className="flex flex-1 flex-col px-4 pb-4 pt-4">
-        <h3 className="caps text-lg leading-tight text-milk text-balance">
+        <h3 className="wide text-[1.625rem] uppercase leading-none text-milk text-balance">
           <Link href={`/eventos/${event.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {event.title}
           </Link>

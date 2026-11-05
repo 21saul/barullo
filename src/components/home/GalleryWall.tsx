@@ -18,7 +18,7 @@ const SPEEDS = [14, -10, 18, -13, 11, -16, 12];
  * sentido contrario a la de al lado. En móvil van 5 columnas y en ordenador 7.
  *
  * Las fotos son pequeñas, así que la firma «barullo» va una sola vez en la
- * esquina del muro, como la mosca de una tele. Cada foto lleva a su álbum.
+ * esquina del muro, como la mosca de una tele. Cada foto lleva a su noche en el índice de la galería (/galeria#noche).
  *
  * Sólo corre mientras se ve; con el ratón encima va más despacio y con
  * «reducir movimiento» se queda quieto. Para no pintar de más, las columnas
@@ -141,7 +141,7 @@ export function GalleryWall({ photos, total }: { photos: WallPhoto[]; total: num
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-4">
-        <p className="text-sm font-bold text-ash">Toca una foto para ver su noche</p>
+        <p className="text-sm font-bold text-ash">Toca una foto para buscar su noche</p>
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}

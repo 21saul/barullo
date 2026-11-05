@@ -1,0 +1,7 @@
+// barullo-render: exclusiones de la carpeta de renders (ver docs/pc-remoto.md). Ahora se sincroniza todo.
+// Si algún día hay que limitarla a lo urgente (por ejemplo, solo una pieza), se ponen aquí líneas como estas,
+// sin las barras de comentario, y se vuelve a aplicar el fichero en los dos lados:
+//   !/carteles/fantastica-prado
+//   !/hdri
+//   *
+// Ojo: el primer análisis de los 35 GB desde WSL fue a ~1 GB/min (2026-11-04), así que normalmente no hace falta.

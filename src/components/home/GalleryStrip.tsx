@@ -41,7 +41,7 @@ export function GalleryStrip({ albums }: { albums: { event: ClubEvent; photos: s
             </span>
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-sm font-bold capitalize text-ash">{shortDate(event.date)}</p>
-              <h3 className="caps mt-1 text-lg leading-tight text-milk text-balance sm:text-xl">
+              <h3 className="wide mt-1 text-2xl uppercase leading-none text-milk text-balance sm:text-3xl">
                 {event.title}
               </h3>
             </div>

@@ -1,0 +1,128 @@
+Eres el responsable de dejar este ordenador listo para trabajar en **Barullo**: la web del club Barullo (Vigo), hecha con Next.js 16.4 + React 19 + Tailwind 4, con vídeos en Remotion y 3D en Blender 5.2 manejado por MCP. Hazlo todo tú, paso a paso, y comprueba cada paso antes de seguir. Pídeme ayuda solo para lo que no puedas hacer tú: logins interactivos, clics dentro de Blender o copiar archivos desde el otro ordenador. Al final dame un resumen con lo que funciona y lo que falta.
+
+## 0. Contexto
+- Repo: https://github.com/21saul/barullo (privado). Cuenta de GitHub: 21saul. Email de git: alvarezsaulmonzon21@gmail.com.
+- En el ordenador anterior el proyecto estaba dentro de WSL (distro `DDEV`, en `/home/ddev/www/barullo`), y Blender 5.2 de Windows se lanzaba desde WSL. Algunos scripts y READMEs tienen rutas fijas de ese equipo:
+  - `C:/Users/Veintiuno/...`
+  - `C:/Users/Veintiuno/barullo-render/` (carpeta de renders, fuera del repo)
+  - `\\wsl.localhost\DDEV\home\ddev\www\barullo\...`
+  Detecta las rutas de este equipo y adáptalas al lanzar los comandos. No cambies rutas en el código sin preguntarme.
+- AGENTS.md: esta versión de Next.js trae cambios importantes. Antes de escribir código de Next, lee `node_modules/next/dist/docs/`.
+
+## 1. Herramientas base (Windows 11, con winget)
+Comprueba la versión de cada una e instala lo que falte:
+- Git → `Git.Git`
+- GitHub CLI → `GitHub.cli`
+- Node LTS ≥20 → `OpenJS.NodeJS.LTS`
+- Python 3.12 → `Python.Python.3.12`
+- uv/uvx → `astral-sh.uv`
+- Blender 5.2.x → `BlenderFoundation.Blender` (si winget no da la 5.2, bájala de blender.org)
+- FFmpeg → `Gyan.FFmpeg`
+
+Después, refresca el PATH y vuelve a comprobar las versiones. Luego ejecuta `pip install pillow opencv-python numpy`.
+S
+## 2. GitHub y clonado
+1. Ejecuta `gh auth status`. Si 21saul no tiene sesión, pídeme que ejecute `! gh auth login -h github.com -w`. Si hay varias cuentas, usa `gh auth switch -u 21saul`. Después ejecuta `gh auth setup-git`.
+2. Symlinks: `.claude/skills/find-skills`, `ui-ux-pro-max` y `web-design-guidelines` son enlaces a `.agents/skills/...`.
+   - Pídeme que active el Modo de desarrollador de Windows.
+   - Clona con `git clone -c core.symlinks=true https://github.com/21saul/barullo.git`.
+   - Si los enlaces se crean como archivos de texto, bórralos y copia esas tres carpetas desde `.agents/skills/`.
+3. En el repo, ejecuta `git config user.name "21saul"` y `git config user.email alvarezsaulmonzon21@gmail.com`.
+4. Ejecuta `npm install` en la raíz, en `remotion/` y en `remotion-bg/`. Luego `npx playwright install chromium`.
+5. Comprueba que funcionan `npm run typecheck`, `npm run lint` y `npm run dev` (http://localhost:3000). Después para el servidor.
+
+## 3. Blender MCP
+Tiene dos piezas:
+- El addon dentro de Blender, que abre un socket en `localhost:9876`.
+- El servidor MCP (`uvx blender-mcp`), al que se conecta Claude Code.
+
+### 3.1 Addon
+- Usa la versión exacta del repo: `tools/blender-mcp/blender_mcp_addon.py` ("MCP for Blender" v1.8). El addon y el servidor tienen que usar la misma versión de protocolo.
+- Abre Blender una vez para que se cree su carpeta. Luego copia el addon a `%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\`.
+- Pídeme que haga esto en Blender:
+  1. Edit → Preferences → Add-ons → activar "MCP for Blender" → guardar preferencias.
+  2. En el Viewport, tecla N → pestaña BlenderMCP → Connect / Start Server (puerto 9876).
+  En ese panel se activan Poly Haven, Sketchfab (pide API key), Hyper3D Rodin y Hunyuan3D. Las claves las pongo yo ahí. Nunca las guardes en el repo.
+
+### 3.2 Servidor
+- Ejecuta `claude mcp add blender --scope user -- uvx blender-mcp`. Si uvx no está en el PATH, pon la ruta completa que da `(Get-Command uvx).Source`.
+- Variables opcionales: `BLENDER_HOST=localhost` y `BLENDER_PORT=9876`.
+- `claude mcp list` debe mostrar `blender` conectado. Si no, comprueba que el servidor del addon esté arrancado y reinicia Claude Code.
+- Prueba: `get_addon_status` → `get_scene_info` → crear un cubo con `execute_blender_code` → verlo con `look` → borrarlo.
+
+### 3.3 Herramientas del MCP
+- `get_addon_status`: lo primero en cada sesión. Da la versión de Blender, las librerías y qué generadores están activos.
+- `get_scene_info`: objetos, materiales y cámara.
+- `execute_blender_code`: Python con todo `bpy` dentro del Blender abierto. Es la herramienta principal.
+- `look`: captura para ver el resultado. Usa un `max_size` pequeño para ahorrar contexto.
+- `search_assets` / `import_asset`: modelos, HDRIs y texturas de Poly Haven, Sketchfab y Poly Pizza.
+- `generate_3d`: genera UN objeto desde texto o imagen. Tarda 1–3 min y puede gastar créditos: pregúntame antes. Nunca la uses para escenas enteras ni para el suelo.
+- `disable_telemetry` / `record_trajectory_feedback`: telemetría.
+
+Reglas para los scripts:
+- Busca los nodos por tipo, no por nombre (los nombres cambian con el idioma): `next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")`.
+- No escribas los enums a mano; léelos, por ejemplo: `[i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["file_format"].enum_items]`.
+- Cambia `scene.render.engine` dentro de `try/except TypeError`: el mensaje de error lista los motores válidos.
+- El color de un material va en las entradas del nodo; `diffuse_color` solo afecta al viewport.
+- Los modelos importados o generados llegan con escala arbitraria. Usa `world_bounding_box` para escalarlos y apoyarlos en el suelo.
+- Después de cada cambio visual, mira el resultado con `look`.
+- Los renders largos no se hacen por MCP, sino por línea de comandos (sección 5).
+
+# 4. Skills
+### 4.1 Del proyecto
+Vienen en el repo, en `.claude/skills` y `.agents/skills`. Las fuentes están en `skills-lock.json`:
+- `blender-mcp` (vladmdgolam/agent-skills): uso del MCP, export a GLTF, fallos conocidos.
+- `blender-modeling`, `-lighting`, `-cameras`, `-animation`, `-export`, `-pro-workflow` y `reference-to-3d` (roble3/cc-blender-skill).
+- `character-artist` y `rigging` (arjun988/blender-skills): para la mascota diablillo/cyborg.
+- `animation-principles` (iart-ai/motion-design-skills).
+- `video-motion-graphics` (dylantarre/animation-principles).
+- `ui-ux-pro-max`, `web-design-guidelines` y `find-skills`.
+
+Comprueba que aparecen todas. Si falta alguna, instálala con `npx skills add <fuente>`.
+
+Orden de uso:
+- Siempre `blender-mcp` antes de usar el MCP.
+- Para una escena completa, primero `blender-pro-workflow`. Luego modeling → cameras → lighting → materiales → animation → export.
+- Para copiar exactamente un logo o una plantilla, `reference-to-3d`.
+
+### 4.2 Globales (no están en el repo)
+Lista: banner-design, brandkit, canvas-design, content-strategy, design-taste-frontend, emil-design-eng, frontend-design, full-output-enforcement, gpt-taste, graphify, high-end-visual-design, image-to-code, imagegen-frontend-mobile, imagegen-frontend-web, industrial-brutalist-ui, minimalist-ui, redesign-existing-projects, remotion-best-practices, stitch-design-taste, threejs-animation.
+
+Pídeme que copie la carpeta `~/.claude/skills/` del otro ordenador a `%USERPROFILE%\.claude\skills\`. Si no puedo, búscalas con `npx skills find <nombre>`. Las prioritarias son remotion-best-practices y threejs-animation.
+
+## 5. Pipeline 3D del proyecto
+Lee primero:
+- `bocetos/README.md`
+- `bocetos/DIRECCION-VISUAL.md` (es la fuente de verdad visual)
+- `bocetos/animaciones/carteles/README.md`
+
+Cómo funciona:
+- Las escenas son scripts que lo construyen todo desde cero: `bocetos/animaciones/**.py`, `bocetos/scripts/*.py` y `remotion/blender/barullo_*.py`. Cada uno lleva su comando exacto en el docstring. Patrón: `blender.exe -b --factory-startup --python <script.py> -- key=value ...`
+- `bocetos/scripts/estilos.json` es el catálogo de estilos. `render_estilos.sh` solo renderiza los que faltan.
+- La maquetación de carteles y vídeos está en `remotion/src/carteles/`.
+- Lo que publica la web está en `public/media/`. No lo muevas.
+- Los renders y assets pesados van fuera del repo para no disparar el watcher de Next.
+  - Crea `%USERPROFILE%\barullo-render\`.
+  - Pídeme que copie del otro equipo, como mínimo: `logo-alfombra/` (texturas y HDRI), `estilos/`, `carteles/assets/` y `human_base_meshes_bundle.blend` (lo usa el cyborg).
+
+Consejos:
+- EEVEE a 4K devuelve frames vacíos si otro Blender está usando la GPU. Cierra el Blender del MCP antes de renderizar.
+- Para revisar, empieza con pocas muestras y baja resolución (`samples=32 res=50`). Sube al final.
+- La medalla hace medio giro cada 4 s para que el bucle no tenga salto (`comun/medalla_lib.py`).
+- Con `save=<archivo>.blend` puedes guardar la escena para revisarla a mano o con el MCP.
+
+## 6. MCP opcionales
+- VectorCraft: es un ejecutable portable. Si te lo paso, regístralo con `claude mcp add vectorcraft --scope user -- "<ruta>\vectorcraft-cli.exe" mcp`.
+- Claude in Chrome: extensión de Chrome.
+- Figma: plugin, desde `/plugin`.
+
+## 7. Comprobación final
+Dame una tabla ✅/❌ con:
+1. Versiones de las herramientas.
+2. Clonado, symlinks, typecheck y dev.
+3. MCP de blender conectado, con el cubo de prueba creado, visto con `look` y borrado.
+4. Skills visibles.
+5. Render de prueba: `bocetos/animaciones/colgante/colgante.py` con `frame=0 res=25 samples=16` y salida en `%USERPROFILE%\barullo-render\test\`. Enséñame la imagen.
+6. Lo que falta y qué necesitas de mí.
+
+

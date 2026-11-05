@@ -68,6 +68,10 @@ const MAP = {
   Maximize: "maximize-2",
   Clock3: "clock-3",
   Sparkle: "sparkle",
+  Download: "download",
+  Flame: "flame",
+  Mic: "mic",
+  SlidersHorizontal: "sliders-horizontal",
 };
 
 /** Devuelve el interior del <svg> de Lucide como JSX autocerrado. */

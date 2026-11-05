@@ -37,7 +37,7 @@ export default async function HomePage() {
   for (let i = 0; i < longest && wall.length < 70; i++) {
     for (const { event, photos } of albums) {
       if (photos[i] && wall.length < 70)
-        wall.push({ src: photos[i], href: `/galeria/${event.slug}`, label: `${event.title}, ${shortDate(event.date)}` });
+        wall.push({ src: photos[i], href: `/galeria#${event.slug}`, label: `${event.title}, ${shortDate(event.date)}` });
     }
   }
   const totalPhotos = albums.reduce((n, a) => n + a.photos.length, 0);
@@ -46,7 +46,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={itemListJsonLd(upcoming)} />
 
-      {/* 1. Animación de marca a sangre. */}
+      {/* 1. «El riad»: el club en 3D, cada objeto lleva a una sección. */}
       <Hero />
 
       {/* 2. Tira del mes: entradas que se deslizan y la regla de los 30 días. */}

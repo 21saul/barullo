@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE } from "@/content/site";
 import { organizationJsonLd, JsonLd } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
-import { EventTicker } from "@/components/home/EventTicker";
-import { getUpcomingEvents } from "@/lib/events";
+import { Arrival, TravelLayer } from "@/components/home/travel";
 import { Footer } from "@/components/layout/Footer";
 import { Grain } from "@/components/ui/Grain";
 import { InkFilter } from "@/components/ui/InkFilter";
@@ -21,17 +20,23 @@ import "./globals.css";
  * con pesos hasta 900 para datos y botones.
  *
  * El «Kufi Barullo» de la marca no es una fuente: va dibujado en el logo.
+ *
+ * Las dos van en el repo (src/fonts, WOFF2 del subconjunto latino, que cubre
+ * castellano, gallego e inglés) y no en next/font/google: aquello las bajaba
+ * de Google al compilar y, si el portátil estaba sin red en ese momento, el
+ * servidor de desarrollo se quedaba con Arial toda la sesión.
  */
-const anton = Anton({
+const anton = localFont({
+  src: "../fonts/anton-latin.woff2",
   variable: "--font-anton",
   weight: "400",
-  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
-const nunito = Nunito({
+const nunito = localFont({
+  src: "../fonts/nunito-latin.woff2",
   variable: "--font-nunito",
-  subsets: ["latin", "latin-ext"],
+  weight: "200 1000",
   display: "swap",
 });
 
@@ -83,11 +88,11 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const upcoming = await getUpcomingEvents(8);
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${anton.variable} ${nunito.variable}`}>
+    // data-scroll-behavior: con `scroll-behavior: smooth` en el html, Next 16 sólo desactiva el scroll suave mientras
+    // cambia de ruta si se lo dices así; sin ello, el salto arriba al navegar se veía como un deslizamiento.
+    <html lang="es" data-scroll-behavior="smooth" className={`${anton.variable} ${nunito.variable}`}>
       <body className="min-h-screen-safe flex flex-col bg-void text-milk">
         <JsonLd data={organizationJsonLd()} />
         <a
@@ -97,15 +102,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Saltar al contenido
         </a>
         <Header />
-        {/* Cinta bajo la cabecera, en todas las páginas: es la pieza que más
-            identidad da y la que mantiene la agenda siempre a la vista. */}
-        <div className="pt-16">
-          <EventTicker events={upcoming} />
-        </div>
+        {/* Hueco de la cabecera fija. La cinta de próximas fechas que iba aquí se
+            quitó el 05-11-2026 a petición del club (EventTicker sigue en
+            components/home por si vuelve). Mide lo mismo que la cabecera: margen
+            seguro de arriba (pt-safe), 4 rem de barra y 1 px de filete. */}
+        <div aria-hidden className="box-content h-[calc(4rem+1px)] pt-safe" />
         <main id="contenido" className="flex-1">
           {children}
+          {/* Detrás de la página: al montarse una ruta, recoge la llegada de un viaje de cámara. */}
+          <Arrival />
         </main>
         <Footer />
+        {/* La capa del viaje de cámara (el vídeo que lleva de la home a cada sección y vuelta): una para toda la web. */}
+        <TravelLayer />
         {/* Barra fija de compra en móvil. El patrón "CTA en el héroe + CTA
             fijo abajo" existe porque quien llega desde Instagram hace scroll
             largo y no vuelve arriba a buscar el botón. */}

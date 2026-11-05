@@ -1,0 +1,4 @@
+{
+ "wide": "  wide: {\n    width: 3200,\n    height: 1800,\n    img: { avif: \"/media/heroes/galeria-v1-wide-{w}.avif\", webp: \"/media/heroes/galeria-v1-wide-{w}.webp\", jpg: \"/media/heroes/galeria-v1-wide-{w}.jpg\", widths: [1920, 2560] },\n    focus: \"50% 50%\",\n    blinks: [],\n  },",
+ "narrow": "  narrow: {\n    width: 1080,\n    height: 1350,\n    img: { avif: \"/media/heroes/galeria-v1-narrow-{w}.avif\", webp: \"/media/heroes/galeria-v1-narrow-{w}.webp\", jpg: \"/media/heroes/galeria-v1-narrow-{w}.jpg\", widths: [720, 1080] },\n    focus: \"50% 50%\",\n    blinks: [],\n  },"
+}

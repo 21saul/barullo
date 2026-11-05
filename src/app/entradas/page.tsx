@@ -86,9 +86,9 @@ export default async function EntradasPage() {
                   <span className="flex size-12 items-center justify-center rounded-full bg-slate text-acid">
                     <Icon name={p.icon} size={22} aria-hidden="true" />
                   </span>
-                  <span className="data text-5xl font-black leading-none text-edge">{i + 1}</span>
+                  <span className="wide text-5xl leading-none text-edge">{i + 1}</span>
                 </div>
-                <h2 className="caps mt-6 text-xl leading-tight text-milk">{p.title}</h2>
+                <h2 className="wide mt-6 text-3xl uppercase leading-none text-milk">{p.title}</h2>
                 <p className="mt-2 leading-relaxed text-ash">{p.text}</p>
               </li>
             ))}

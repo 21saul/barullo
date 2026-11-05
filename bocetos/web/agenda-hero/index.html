@@ -1,0 +1,306 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Héroes para la agenda</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Una columna de lectura. Cada propuesta: el teléfono a la izquierda y, a la derecha, el texto con el apaisado debajo;
+   en móvil se apila. Tema único oscuro a propósito: es el club, y los vídeos son negros. */
+:root {
+  --bg: #0b0b0b; --panel: #131313; --rule: #2a2a2a; --edge: #4a4945;
+  --fg: #f2efe8; --muted: #a8a39a; --dim: #8a867e; --acid: #e63b2e; --lime: #b6ff2e;
+  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-block: 28px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 56px; }
+header { display: grid; gap: 14px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(3.2rem, 10vw, 7rem); line-height: .88; text-transform: uppercase; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+.eyebrow { margin: 0; font-weight: 900; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acid); display: flex; gap: 8px; align-items: center; }
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--acid); animation: beat 1s infinite; }
+@keyframes beat { 50% { opacity: .25; } }
+.lead { color: var(--muted); max-width: 64ch; font-size: 17px; margin: 0; font-weight: 600; }
+.toggle { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--edge); border-radius: 999px; padding: 9px 16px; font-weight: 800; font-size: 13px; cursor: pointer; user-select: none; width: fit-content; }
+.toggle:has(input:checked) { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.toggle input { accent-color: var(--acid); width: 16px; height: 16px; margin: 0; }
+.toggle input:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.prop { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px 40px; border-top: 2px dotted var(--rule); padding-top: 40px; align-items: start; }
+@media (max-width: 760px) { .prop { grid-template-columns: 1fr; } }
+.phone { position: relative; width: 100%; max-width: 300px; aspect-ratio: 9 / 19.2; border-radius: 40px; background: #000; padding: 10px; box-sizing: border-box; box-shadow: 0 0 0 2px #2b2b2b, 0 40px 70px -30px rgba(0,0,0,.95); margin: 0 auto; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: #000; }
+.screen video, .desk video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.screen video { object-position: 50% 22%; }
+.desk { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--rule); margin-top: 18px; }
+.desk video { object-position: 60% 50%; }
+/* Capa que imita PageHero: velos y título, para juzgar el hueco que deja cada vídeo. */
+.ui { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.with-ui .ui { opacity: 1; }
+.ui .veil { position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,11,11,.96) 0%, rgba(11,11,11,.62) 34%, transparent 58%); }
+.desk .ui .veil { background: linear-gradient(90deg, rgba(11,11,11,.92) 0%, rgba(11,11,11,.55) 38%, transparent 68%), linear-gradient(to top, rgba(11,11,11,.85), transparent 45%); }
+.ui .title { position: absolute; left: 16px; right: 16px; bottom: 26px; }
+.desk .ui .title { left: 5%; right: 42%; bottom: 12%; }
+.ui .tag { display: inline-block; background: var(--acid); color: #0b0b0b; font-weight: 900; font-size: 9px; letter-spacing: .12em; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+.ui h3 { font-family: var(--display); font-weight: 400; font-size: 66px; line-height: .9; margin: 6px 0 4px; text-transform: uppercase; color: var(--fg); }
+.desk .ui h3 { font-size: clamp(36px, 7.5vw, 92px); }
+.ui p { margin: 0; font-size: 11px; font-weight: 700; color: var(--muted); max-width: 28ch; line-height: 1.35; }
+.ui .btns { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+.ui .btns span { font-size: 10px; font-weight: 900; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--edge); color: var(--fg); }
+.ui .btns span:first-child { background: var(--acid); border-color: var(--acid); color: #0b0b0b; }
+.copy { min-width: 0; }
+.copy .kicker { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.copy .num { font-family: var(--display); color: var(--dim); font-size: 15px; letter-spacing: .12em; }
+.badge { font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
+.copy h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, 6vw, 3.6rem); text-transform: uppercase; line-height: .92; margin: 0 0 10px; letter-spacing: .01em; }
+.copy p { color: var(--muted); max-width: 62ch; margin: 0 0 12px; font-weight: 600; }
+.beats { display: grid; gap: 7px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.beats li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: baseline; color: var(--muted); font-weight: 600; }
+.beats b { font-family: var(--display); font-weight: 400; color: var(--acid); letter-spacing: .05em; font-size: 16px; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.chips span { font-size: 12px; font-weight: 800; border: 1px solid var(--edge); border-radius: 999px; padding: 4px 11px; color: var(--fg); }
+.verdict { background: var(--acid); color: #0b0b0b; border-radius: 16px; padding: 28px; display: grid; gap: 10px; }
+.verdict h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 0; line-height: .92; }
+.verdict p { margin: 0; font-weight: 700; max-width: 72ch; }
+.how { border: 1px solid var(--rule); border-radius: 16px; padding: 22px 26px; color: var(--muted); font-size: 14px; font-weight: 600; display: grid; gap: 8px; }
+.how h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.6rem; margin: 0; color: var(--fg); letter-spacing: .02em; }
+.how p { margin: 0; max-width: 80ch; }
+.how code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--panel); padding: 2px 7px; border-radius: 6px; color: var(--fg); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .eyebrow::before { animation: none; } .ui { transition: none; } }
+</style>
+<style>
+details { border-top: 2px dotted var(--rule); padding-top: 28px; }
+summary { cursor: pointer; font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.2rem); text-transform: uppercase; letter-spacing: .02em; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 14px; }
+summary::before { content: "+"; display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--edge); border-radius: 50%; font-size: 1.4rem; color: var(--fg); }
+details[open] summary::before { content: "–"; }
+summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+details .note { color: var(--dim); font-size: 14px; font-weight: 600; margin: 10px 0 0 48px; max-width: 70ch; }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.why div { border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; display: grid; gap: 6px; align-content: start; }
+.why b { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.25rem; letter-spacing: .02em; }
+.why p { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+.verdict { background: var(--panel); color: var(--fg); border: 1px solid var(--rule); }
+.verdict p { color: var(--muted); }
+</style>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Barullo · héroe de /agenda · 26 de octubre de 2026</p>
+    <h1>Tres opciones árabes</h1>
+    <p class="lead">Oscuras, limpias y de marca: negro, rojo y hueso, con la estrella de ocho puntas del emblema y el mundo del riad (celosías, faroles, zellige). Las tres hablan de la agenda (las fechas de las próximas noches) sin repetir la lista de abajo. Bucles de 30 s a media resolución, sin flashes ni golpes. Activa «Con la web encima» para verlas con el título y los velos de PageHero.</p>
+    <label class="toggle"><input type="checkbox" id="ui-toggle"> Con la web encima</label>
+  </header>
+
+  <section class="prop" id="celosia">
+    <div class="phone"><div class="screen">
+      <video src="media/celosia-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Celosía, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">07</span><span class="badge">Geométrica · 30 s</span></div>
+      <h2>Celosía</h2>
+      <p>Una celosía negra de estrellas de ocho puntas, la del emblema, cubre todo el encuadre. Detrás, la sala en rojo. Las fechas de las próximas noches pasan por detrás, grandes y encendidas, y se leen a través de los calados: la celosía está quieta y es lo único nítido; la luz de atrás respira; las fechas desfilan muy despacio, un pelín fuera de foco, como luz y no como texto. La celosía proyecta su sombra sobre la sala y el rojo le roza el canto de abajo.</p>
+      <div class="desk">
+        <video src="media/celosia-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Celosía, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <div class="chips"><span>Emblema como patrón</span><span>Fechas como luz</span><span>Rojo que respira</span><span>Sombra de la celosía</span><span>Nada parpadea</span></div>
+    </div>
+  </section>
+
+  <section class="prop" id="farolillos">
+    <div class="phone"><div class="screen">
+      <video src="media/farolillos-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Farolillos, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">08</span><span class="badge">Del riad · 30 s</span></div>
+      <h2>Farolillos</h2>
+      <p>Una fila de faroles marroquíes colgados en la oscuridad, como los del riad de la home. Cada farol lleva calada una noche: el número y el día están recortados en la chapa, con las estrellas del emblema caladas alrededor, y la vela los enciende. La luz tiembla apenas, los faroles se mecen un poco, su calado se proyecta en la pared y la cámara avanza muy despacio a lo largo de la fila. En vertical son dos filas; en apaisado, una.</p>
+      <div class="desk">
+        <video src="media/farolillos-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Farolillos, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <div class="chips"><span>Faroles del riad</span><span>Fecha calada en la chapa</span><span>Vela que tiembla</span><span>Calado proyectado</span><span>Paseo lento</span></div>
+    </div>
+  </section>
+
+  <section class="prop" id="zellige">
+    <div class="phone"><div class="screen">
+      <video src="media/zellige-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Zellige, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">09</span><span class="badge">Mosaico · 30 s</span></div>
+      <h2>Zellige</h2>
+      <p>La pared del riad: un mosaico de estrellas de ocho puntas rojas sobre negro. Las estrellas son los píxeles. Las que se ponen de color hueso escriben la próxima noche: «VIE» y «30». Cada cinco segundos el mosaico pasa a la siguiente fecha y los azulejos que cambian giran sobre sí mismos en una onda diagonal, sin golpes. Un brillo de esmalte recorre la pared una vez por vuelta y el rojo del club respira encima. Es el emblema, los colores de la marca y la agenda en un solo objeto.</p>
+      <div class="desk">
+        <video src="media/zellige-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Zellige, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <div class="chips"><span>Azulejo = píxel</span><span>Rojo, negro y hueso</span><span>Onda diagonal</span><span>Brillo de esmalte</span><span>Patrón del riad</span></div>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>Cómo se pone en la web</h2>
+    <p>Son las composiciones <code>AgendaCelosia</code>, <code>AgendaFarolillos</code> y <code>AgendaZellige</code> (cada una con su <code>Wide</code>) del proyecto <code>remotion/</code>, con las mismas props que las anteriores: día, número, mes y título de cada noche. La elegida se pone en el grupo <code>agenda</code> de <code>render-loop.mjs</code> y se renderiza con <code>npm run render:agenda</code> desde WSL; aterriza en <code>public/media/heroes/agenda-*</code> y la página no necesita más cambios.</p>
+  </section>
+
+  <details id="galeria">
+    <summary>Cuarto oscuro, reservado para la galería</summary>
+    <p class="note">Te gustó la calidad y la animación pero es de fotos, no de agenda. Queda guardado tal cual (composición <code>AgendaDarkroom</code>) para plantearlo en /galeria con las fotos de los álbumes.</p>
+  <section class="prop" id="oscuro">
+    <div class="phone"><div class="screen">
+      <video src="media/oscuro-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Cuarto oscuro, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">04</span><span class="badge">Para la galería · 20 s</span></div>
+      <h2>Las noches, revelándose</h2>
+      <p>Un cuarto de revelado. Las fotos de las próximas noches cuelgan de un hilo con pinzas, bajo la bombilla roja de seguridad, con la fecha y el nombre anotados a lápiz en el borde. La cámara avanza a lo largo del hilo tan despacio que parece quieta; cada copia entra por la derecha en blanco, todavía mojada, y se va revelando sola conforme la cámara llega a ella. Las copias se mecen apenas con la corriente, la bombilla respira, flota algo de polvo y, una vez por vuelta, una gota se forma en una esquina y cae. Abajo, la cubeta devuelve el reflejo: justo ahí va el título.</p>
+      <div class="desk">
+        <video src="media/oscuro-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Cuarto oscuro, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <ul class="beats">
+        <li><b>20 s</b>Una vuelta entera. La cámara recorre una tira de seis copias y vuelve al principio sin corte.</li>
+        <li><b>5 %</b>Lo que avanza el encuadre cada segundo: un paseo, no un travelling.</li>
+        <li><b>×2</b>La bombilla respira dos veces por vuelta; las copias se mecen cada 7 y cada 10 s.</li>
+        <li><b>×1</b>Una gota por vuelta. Es el único «acontecimiento», y es pequeño.</li>
+      </ul>
+      <div class="chips"><span>Fotos reales en blanco y negro</span><span>Luz roja de seguridad</span><span>Revelado por posición</span><span>Notas a lápiz</span><span>Reflejo en la cubeta</span><span>Grano fino</span></div>
+    </div>
+  </section>
+  </details>
+
+  <details id="antes">
+    <summary>Las descartadas</summary>
+    <p class="note">Marquesina (sosa y demasiado clara), Taquilla (literal y cargada), y Pegada, Láser y Baraja (sobreestimulan). Siguen en el código por si algo de ellas sirve.</p>
+  <section class="prop" id="marquesina">
+    <div class="phone"><div class="screen">
+      <video src="media/marquesina-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Marquesina, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">06</span></div>
+      <h2>La cartelera de la fachada</h2>
+      <p>Una caja de luz de las de toda la vida, con marco de metal y acrílico retroiluminado, colgada en la pared negra del club. Dentro, las letras de cartelera: la fecha en casillas rojas, el nombre de la noche en negro, y debajo la hora y la sala. Es el programa, literalmente, y se lee a la primera. Cada cinco segundos la marquesina pasa a la siguiente noche: las casillas cambian en cascada, de izquierda a derecha y de arriba abajo, cada letra en un fundido corto. La luz del panel respira apenas, la cámara deriva un poco y, en vertical, la calle mojada devuelve la caja bajo el título.</p>
+      <div class="desk">
+        <video src="media/marquesina-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Marquesina, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <ul class="beats">
+        <li><b>5 s</b>Cada noche. Seis noches por vuelta: «VIE 30 OCT · Barullo Sessions · Héctor Oaks», y así.</li>
+        <li><b>1,2 s</b>Lo que dura el cambio de letras, en cascada; cada letra se funde en un tercio de segundo.</li>
+        <li><b>×3</b>La luz del panel respira tres veces por vuelta. Nada más se mueve.</li>
+        <li><b>30 s</b>El paso de la última noche a la primera cae justo en la vuelta: sin corte.</li>
+      </ul>
+      <div class="chips"><span>Se lee a la primera</span><span>Luminoso sobre negro</span><span>Fecha en rojo de marca</span><span>Letras de cartelera (Anton)</span><span>Cambio en cascada, sin golpes</span><span>Reflejo en vertical</span></div>
+    </div>
+  </section>
+  <section class="prop" id="taquilla">
+    <div class="phone"><div class="screen">
+      <video src="media/taquilla-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Taquilla, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">05</span></div>
+      <h2>Las entradas, imprimiéndose</h2>
+      <p>Una mesa de taquilla a oscuras, con el flexo encendido y el rojo del club entrando por un lado. De la impresora térmica sale la tira de entradas de las próximas noches, una pegada a la otra por el troquel. El papel llega en blanco, con la matriz roja ya preimpresa y la marca de agua de Barullo, y al pasar bajo el cabezal se imprime la noche: la foto, el título, la fecha, la sala, el precio y el código de barras. En vertical la tira cae desde arriba; en apaisado sale hacia la izquierda. El cabezal tiene su hilo de luz y un led verde que respira; la tira avanza seis entradas por vuelta y el único ritmo es el de la luz.</p>
+      <div class="desk">
+        <video src="media/taquilla-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Taquilla, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <ul class="beats">
+        <li><b>30 s</b>Una vuelta: la tira avanza justo seis entradas y vuelve al principio sin corte.</li>
+        <li><b>5 s</b>Lo que tarda cada entrada en imprimirse entera. Nada va más rápido que eso.</li>
+        <li><b>×3</b>El rojo del club respira tres veces por vuelta; el led del cabezal, seis.</li>
+        <li><b>0</b>Flashes, estrobos, sacudidas o pulsos a 120 BPM.</li>
+      </ul>
+      <div class="chips"><span>Entradas con la foto real</span><span>Matriz roja preimpresa</span><span>Troquel y muescas</span><span>Código de barras</span><span>Impresión por posición</span><span>Luz cálida + rojo del club</span></div>
+    </div>
+  </section>
+  <section class="prop" id="pegada">
+    <div class="phone"><div class="screen">
+      <video src="media/pegada-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Pegada, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">01</span></div>
+      <h2>Pegada</h2>
+      <p>La cartelera, pero viva. La cámara avanza por una pared de hormigón negro llena de restos de carteles viejos, cinta y pintadas. En el tercio derecho del encuadre, cada dos pulsos, alguien pega de un golpe el cartel de la siguiente noche, con su brillo de engrudo fresco, y un instante después le planta la pegatina roja con la fecha. Por delante pasan farolas desenfocadas y un rótulo colgante con el neón de Barullo, que chisporrotea y baña de rojo los carteles que tiene cerca. Llueve, como en Vigo. En vertical, el suelo mojado devuelve el reflejo justo debajo, donde va el título.</p>
+      <div class="desk">
+        <video src="media/pegada-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Pegada, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <ul class="beats">
+        <li><b>0:00</b>Arranca el travelling; cada segundo cae un cartel y la cámara da un respingo.</li>
+        <li><b>×1</b>El rótulo de neón pasa una vez por vuelta, más rápido que la pared (paralaje), y enciende lo que toca.</li>
+        <li><b>0:02</b>Cada dos segundos, el flash de una cámara; el neón se va dos veces por vuelta.</li>
+        <li><b>0:08</b>La pared se ha movido exactamente una baldosa: vuelve al principio sin corte.</li>
+      </ul>
+      <div class="chips"><span>Carteles reales</span><span>Pegada al pulso</span><span>Neón con parpadeo</span><span>Tres capas de paralaje</span><span>Lluvia</span><span>Reflejo en vertical</span><span>Flash + grano</span></div>
+    </div>
+  </section>
+
+  <section class="prop" id="laser">
+    <div class="phone"><div class="screen">
+      <video src="media/laser-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Láser, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">02</span></div>
+      <h2>Láser</h2>
+      <p>La pista a oscuras, con niebla. Cuatro cabezas móviles, dos rojas y dos frías, barren desde arriba y cada dos segundos dan un golpe de posición, como en una sesión de verdad. Un láser escribe en la niebla la fecha de la siguiente noche con trazo de tubo, la sostiene y la apaga a chispazos antes de escribir la siguiente. Delante, cabezas y brazos de la pista botando al pulso; polvo flotando en los haces; dos estrobos suaves por vuelta. Es el más club de los tres y el que menos cuenta: aquí no se ven los carteles, sólo la fecha y el nombre.</p>
+      <div class="desk">
+        <video src="media/laser-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Láser, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <ul class="beats">
+        <li><b>0:00</b>El láser escribe «VIE 30» y, debajo, «Barullo Sessions: Héctor Oaks».</li>
+        <li><b>0:02</b>Se apaga a chispazos y escribe la siguiente noche; cuatro noches por vuelta.</li>
+        <li><b>×4</b>Los haces dan un golpe de posición cada dos segundos; estrobo a los 4 s y a los 8 s.</li>
+        <li><b>0:08</b>Haces, polvo y pista han hecho ciclos enteros: vuelta limpia.</li>
+      </ul>
+      <div class="chips"><span>Cabezas móviles</span><span>Láser que escribe</span><span>Niebla</span><span>Pista botando</span><span>Estrobo</span><span>Sin carteles</span></div>
+    </div>
+  </section>
+
+  <section class="prop" id="baraja">
+    <div class="phone"><div class="screen">
+      <video src="media/baraja-narrow.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Baraja, vertical"></video>
+      <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+    </div></div>
+    <div class="copy">
+      <div class="kicker"><span class="num">03</span></div>
+      <h2>Baraja</h2>
+      <p>Una mesa de fieltro negro bajo un foco, con el neón del club entrando por la izquierda. Alguien reparte los carteles de las próximas noches como cartas: cada dos pulsos cae uno desde fuera del encuadre, girando, rebota al aterrizar (la mesa tiembla) y recibe la pegatina roja. Con las seis en abanico, un respiro; en el último segundo las barre de un manotazo hacia la izquierda y vuelve a empezar. Es el más juguetón y el que mejor luce las pegatinas; en apaisado deja mucha mesa vacía.</p>
+      <div class="desk">
+        <video src="media/baraja-wide.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Héroe Baraja, apaisado"></video>
+        <div class="ui"><div class="veil"></div><div class="title"><span class="tag">Vigo · jueves a sábado</span><h3>Agenda</h3><p>13 noches por delante en Barullo: fechas, line-up, horarios y entradas.</p><div class="btns"><span>Ver las noches</span><span>Cómo funcionan las entradas</span></div></div></div>
+      </div>
+      <ul class="beats">
+        <li><b>0:00</b>Mesa vacía. Cae la primera carta, rebota, pegatina.</li>
+        <li><b>0:01</b>Una carta por segundo hasta las seis, cada una con su golpe en la mesa.</li>
+        <li><b>0:06</b>El abanico respira un segundo.</li>
+        <li><b>0:07</b>Manotazo: salen todas por la izquierda. A los 8 s la mesa está vacía otra vez.</li>
+      </ul>
+      <div class="chips"><span>Cartas con rebote</span><span>Pegatinas en primer plano</span><span>Mesa que tiembla</span><span>Foco + neón</span><span>Vacío en apaisado</span></div>
+    </div>
+  </section>
+  </details>
+</div>
+<script>
+(function () {
+  var t = document.getElementById('ui-toggle');
+  var apply = function () { document.body.classList.toggle('with-ui', t.checked); };
+  t.addEventListener('change', function () {
+    apply();
+    try { localStorage.setItem('agenda-hero-ui', t.checked ? '1' : '0'); } catch (e) {}
+  });
+  try { if (localStorage.getItem('agenda-hero-ui') === '1') { t.checked = true; apply(); } } catch (e) {}
+  var kick = function () {
+    document.querySelectorAll('video').forEach(function (v) { if (v.paused) { v.play().catch(function () {}); } });
+    document.removeEventListener('pointerdown', kick);
+  };
+  document.addEventListener('pointerdown', kick);
+})();
+</script>

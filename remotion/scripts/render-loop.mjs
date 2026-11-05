@@ -3,6 +3,7 @@
  *
  *   node scripts/render-loop.mjs hero [vertical|wide] [--reuse-master]
  *   node scripts/render-loop.mjs character [3x2|wide] [--reuse-master]
+ *   node scripts/render-loop.mjs agenda [narrow|wide] [--reuse-master]   (héroe de /agenda → public/media/heroes)
  *   node scripts/render-loop.mjs blender|cyber|v4|v5 [3x2|wide]   (frames PNG ya renderizados en Blender)
  *
  * 1. Máster casi sin pérdidas (H.264 CRF 10) con Remotion.
@@ -13,7 +14,7 @@
  */
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { BRAND, OUT, ffmpeg, mb, run, size } from './lib.mjs';
+import { BRAND, HEROES, OUT, ffmpeg, mb, run, size } from './lib.mjs';
 
 const MB = 1024 * 1024;
 /** Donde Blender (Windows) deja los PNG: una carpeta por variante. */
@@ -54,6 +55,12 @@ const GROUPS = {
   v5: [
     { frames: 'v5-square', name: 'hero-character-v5-3x2', poster: 'hero-character-v5-3x2-poster.jpg', budget: 1.1 * MB, seconds: 10 },
     { frames: 'v5-wide', name: 'hero-character-v5-wide', poster: 'hero-character-v5-wide-poster.jpg', budget: 1.1 * MB, seconds: 10 },
+  ],
+  // Héroe de /agenda «Cartelera» (AgendaWall). Mismo presupuesto y nombres que los
+  // héroes de sección renderizados en Blender: aterriza en public/media/heroes.
+  agenda: [
+    { id: 'AgendaWall', name: 'agenda-narrow', poster: 'agenda-narrow-poster.jpg', budget: 2.0 * MB, seconds: 8, dir: HEROES },
+    { id: 'AgendaWallWide', name: 'agenda-wide', poster: 'agenda-wide-poster.jpg', budget: 2.2 * MB, seconds: 8, dir: HEROES },
   ],
   // Retrato 3D rosa anterior, de respaldo.
   pink: [
@@ -109,6 +116,7 @@ const results = [];
 for (const target of TARGETS) {
   if (only && !target.name.endsWith(only)) continue;
   const master = join(OUT, `${target.name}-master.mp4`);
+  const dest = target.dir ?? BRAND;
   if (target.frames) {
     const seq = join(BLENDER_FRAMES, target.frames);
     if (!existsSync(join(seq, '0001.png'))) {
@@ -116,21 +124,21 @@ for (const target of TARGETS) {
       continue;
     }
     ffmpeg(['-framerate', '30', '-i', join(seq, '%04d.png'), '-c:v', 'libx264', '-crf', '10', '-pix_fmt', 'yuv420p', master]);
-    ffmpeg(['-i', join(seq, '0001.png'), '-q:v', '3', join(BRAND, target.poster)]);
+    ffmpeg(['-i', join(seq, '0001.png'), '-q:v', '3', join(dest, target.poster)]);
   } else {
     if (!(reuse && existsSync(master))) {
       run(['remotion', 'render', target.id, master, '--codec=h264', '--crf=10', '--pixel-format=yuv420p']);
     }
-    run(['remotion', 'still', target.id, join(BRAND, target.poster), '--frame=0', '--image-format=jpeg', '--jpeg-quality=82']);
+    run(['remotion', 'still', target.id, join(dest, target.poster), '--frame=0', '--image-format=jpeg', '--jpeg-quality=82']);
   }
 
   console.log(`\nComprimiendo ${target.name} (presupuesto ${mb(target.budget)})`);
   for (const codec of ['vp9', 'h264']) {
-    const file = join(BRAND, `${target.name}.${codec === 'vp9' ? 'webm' : 'mp4'}`);
+    const file = join(dest, `${target.name}.${codec === 'vp9' ? 'webm' : 'mp4'}`);
     const { bytes, kbps } = fit(master, file, codec, target.budget, target.seconds);
     results.push({ file, bytes, kbps });
   }
-  results.push({ file: join(BRAND, target.poster), bytes: size(join(BRAND, target.poster)) });
+  results.push({ file: join(dest, target.poster), bytes: size(join(dest, target.poster)) });
 }
 
 console.log('\nResultado:');

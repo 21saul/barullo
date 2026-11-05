@@ -40,7 +40,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
 
       <Section className="pt-10">
         <div className="max-w-2xl">
-          <h1 className="wide uppercase text-[clamp(1.75rem,8vw,3rem)] leading-[0.98] text-milk text-balance">
+          <h1 className="wide uppercase text-[clamp(1.75rem,8vw,3rem)] font-black leading-none text-milk text-balance">
             {legal.title}
           </h1>
           <p className="mt-4 text-sm text-ash">
@@ -50,7 +50,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
           <div className="mt-12 space-y-10">
             {legal.sections.map((s) => (
               <section key={s.heading}>
-                <h2 className="caps text-base leading-tight text-milk">{s.heading}</h2>
+                <h2 className="wide uppercase text-xl font-bold text-milk">{s.heading}</h2>
                 <div className="mt-3 space-y-3 text-sm leading-relaxed text-ash">
                   {s.body.map((p, i) => (
                     <p key={i}>{p}</p>

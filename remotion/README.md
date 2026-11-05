@@ -28,6 +28,8 @@ Remotion elige el siguiente libre y lo indica en consola). En el Studio,
 |---|---|---|---|
 | `HeroLoop` | 1080×1920 | 6 s · 30 fps | Hero móvil (principal). Bucle perfecto. |
 | `HeroLoopWide` | 1920×1080 | 6 s · 30 fps | Mismo hero en horizontal para escritorio. |
+| `AgendaWall` / `AgendaWallWide` | 1080×1920 / 1920×1080 | 8 s · 30 fps | Héroe de /agenda «Cartelera» hasta el 27-10-2026 (ahora es el respaldo de «La cabina», un render de Blender: ver `docs/agenda.md`): los carteles de las próximas noches pegados en la pared, travelling, pegatina con la fecha y barrido de neón. Bucle perfecto. Props: `posters` (título, día, número, cartel y color de rama). Sale en `public/media/heroes/agenda-*`. |
+| `AgendaHero` / `AgendaHeroWide` | 1080×1920 / 1920×1080 | 6 s · 30 fps | Héroe de agenda anterior (una pista por rama). No se usa. |
 | `StoryEvent` | 1080×1920 | 10 s · 30 fps | Story de evento, respeta las zonas que tapa la interfaz de Instagram. |
 | `FlyerAnim` | 1080×1080 | 8 s · 30 fps | Post animado para el feed. |
 | `HeroCharacter` | 1080×1080 | 8 s · 30 fps | **Mascota de Barullo** en 3D (cromo negro, ref-16). Bucle perfecto, a sangre, fondo `#050505`. Móvil. |
@@ -94,6 +96,7 @@ diferido**: la web recibe un vídeo, no ejecuta WebGL.
 ```bash
 npm run render:hero     # vertical + horizontal: webm + mp4 + pósters
 npm run render:character         # mascota 3D: 1080x1080 + 21:9 (lento, ~13 min)
+npm run render:agenda            # héroe de /agenda: narrow + wide → public/media/heroes (~10 min)
 npm run render:character-pink    # retrato 3D rosa de respaldo
 npm run render:character-vector  # personaje vectorial de respaldo
 npm run render:story    # StoryEvent con el evento demo

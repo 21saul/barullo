@@ -6,9 +6,12 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** Las salidas aterrizan en la carpeta pública de la web Next. */
 export const BRAND = resolve(ROOT, '../public/media/brand');
+/** Héroes de sección (src/content/heroes.ts): <nombre>-narrow / <nombre>-wide. */
+export const HEROES = resolve(ROOT, '../public/media/heroes');
 export const OUT = join(ROOT, 'out');
 
 mkdirSync(BRAND, { recursive: true });
+mkdirSync(HEROES, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 
 export const run = (args, { quiet = false } = {}) => {

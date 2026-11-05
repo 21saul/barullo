@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Piezas del sistema de agenda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0b0b}
+a{color:inherit;text-decoration:none}
+.wide{font-family:Anton,Impact,'Arial Narrow Bold',sans-serif;font-weight:400;letter-spacing:.015em;text-transform:uppercase}
+.ic{flex:none;display:block}
+.lab{margin:0;font:900 11px/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#8a867e;padding-bottom:10px;border-bottom:1px solid #2a2a2a}
+.grp{display:flex;flex-direction:column;gap:14px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:1px solid #4a4945;background:transparent;color:#f2efe8;font:800 13px/1 Nunito,sans-serif;white-space:nowrap;cursor:pointer}
+.chip.on{background:#f2efe8;border-color:#f2efe8;color:#0b0b0b}
+.chip .n{color:#8a867e}
+.chip.on .n{color:#4a4945}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;border:1px solid #4a4945;font:800 11px/1 Nunito,sans-serif;white-space:nowrap;color:#f2efe8}
+.badge-hot{background:#e63b2e;border-color:#e63b2e;color:#0b0b0b}
+.badge-free{background:#f2efe8;border-color:#f2efe8;color:#0b0b0b}
+.badge-out{border-color:#2a2a2a;color:#8a867e}
+.badge-next{border-color:#e63b2e;color:#e63b2e}
+.meta{display:inline-flex;align-items:center;gap:6px;font:800 13px/1 Nunito,sans-serif;color:#8a867e;white-space:nowrap}
+.stamp{position:absolute;left:0;bottom:0;padding:5px 9px 4px;border-radius:0 10px 0 0;background:rgba(11,11,11,.86);display:flex;flex-direction:column;align-items:center;gap:1px}
+.thumb{position:relative;width:92px;height:115px;border-radius:10px;overflow:hidden;background:#1c1c1c}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tile .bx{width:56px;height:56px;border-radius:12px;background:#131313;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;color:#f2efe8;box-sizing:border-box}
+.tile .nm{font:700 11px/1 Nunito,sans-serif;color:#8a867e}
+.fbtn{display:flex;align-items:center;gap:10px;width:200px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:#f2efe8;font:800 15px/1 Nunito,sans-serif;cursor:pointer;text-align:left;box-sizing:border-box}
+.fbtn.on{background:#f2efe8;color:#0b0b0b}
+.fbtn .n{margin-left:auto;color:#8a867e}
+.fbtn.on .n{color:#4a4945}
+.cap{font:700 11px/1 Nunito,sans-serif;color:#8a867e;text-align:center}
+.db{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:72px;height:96px;border-radius:12px;background:#131313;border:1px solid #2a2a2a;box-sizing:border-box}
+.svg{width:24px;height:24px}
+</style>
+</helmet>
+<div style="width:1120px;height:960px;box-sizing:border-box;padding:40px 44px;background:#0b0b0b;color:#f2efe8;font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px">
+    <h1 class="wide" style="margin:0;font-size:40px;line-height:.95;color:#f2efe8">Piezas de la agenda</h1>
+    <p style="margin:0;font-size:13px;font-weight:700;color:#8a867e">Anton + Nunito · negro, hueso y rojo Barullo · iconos Lucide a 2,25 de trazo</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:36px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:30px">
+      <div class="grp">
+        <p class="lab">01 · Sello de fecha sobre el cartel</p>
+        <div style="display:flex;gap:18px;align-items:flex-end">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="thumb"><img src="/_blob/78f04e80b85f72a7943df8899b6f4119" alt=""><span class="stamp"><span style="font-size:10px;font-weight:800;text-transform:uppercase;color:#a8a39a;line-height:1">Vie</span><span class="wide" style="font-size:30px;line-height:.95;color:#f2efe8">30</span></span></div>
+            <span class="cap">Normal</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="thumb"><img src="/_blob/f8ac4df61fb02d41f77c7efdf06a7f74" alt=""><span class="stamp" style="background:#e63b2e"><span style="font-size:10px;font-weight:900;text-transform:uppercase;color:#0b0b0b;line-height:1">Hoy</span><span class="wide" style="font-size:30px;line-height:.95;color:#0b0b0b">6</span></span></div>
+            <span class="cap">Hoy</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="thumb"><img src="/_blob/3ea3b5c30a1376966b37dcb70a09370f" alt="" style="filter:grayscale(1) brightness(.6)"><span class="stamp"><span style="font-size:10px;font-weight:800;text-transform:uppercase;color:#8a867e;line-height:1">Vie</span><span class="wide" style="font-size:30px;line-height:.95;color:#8a867e">20</span></span></div>
+            <span class="cap">Agotado</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="db">
+              <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#a8a39a;line-height:1">Sáb</span>
+              <span class="wide" style="font-size:42px;line-height:.9;color:#f2efe8">31</span>
+              <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8a867e;line-height:1">Oct</span>
+            </div>
+            <span class="cap">Escritorio</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="db" style="background:#e63b2e;border-color:#e63b2e">
+              <span style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#0b0b0b;line-height:1">Hoy</span>
+              <span class="wide" style="font-size:42px;line-height:.9;color:#0b0b0b">31</span>
+              <span style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#0b0b0b;line-height:1">Oct</span>
+            </div>
+            <span class="cap">Escritorio · hoy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <p class="lab">02 · Estados de la noche</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span class="badge"><span class="dot" style="width:6px;height:6px;background:#b6ff2e"></span>A la venta</span>
+          <span class="badge badge-hot"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Últimas entradas</span>
+          <span class="badge badge-free"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>Entrada libre</span>
+          <span class="badge badge-out"><span class="dot" style="width:6px;height:6px;background:#8a867e"></span>Agotado</span>
+          <span class="badge badge-out" style="text-decoration:line-through">Cancelado</span>
+          <span class="badge badge-next">Próxima noche</span>
+        </div>
+      </div>
+
+      <div class="grp">
+        <p class="lab">03 · Ramas y filtros</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="chip on"><span class="dot" style="background:#ff1e3c"></span>Techno</button>
+          <button type="button" class="chip"><span class="dot" style="background:#3f6bff"></span>Urbano</button>
+          <button type="button" class="chip"><span class="dot" style="background:#b6ff2e"></span>DnB · Afro</button>
+          <button type="button" class="chip"><span class="dot" style="background:#e63b2e"></span>Mix</button>
+          <button type="button" class="chip"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>Gratis</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button type="button" class="chip on"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg>Todo<span class="n">13</span></button>
+          <button type="button" class="chip">Nov<span class="n">8</span></button>
+          <button type="button" class="chip">Dic<span class="n">3</span></button>
+          <span style="width:16px"></span>
+          <button type="button" class="fbtn on">Todo<span class="n">13</span></button>
+          <button type="button" class="fbtn"><span class="dot" style="width:8px;height:8px;background:#3f6bff"></span>Urbano<span class="n">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:30px">
+      <div class="grp">
+        <p class="lab">04 · Datos con icono</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 18px">
+          <span class="meta"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg>Puertas 23:59</span>
+          <span class="meta"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21H2"/><path d="M10 3H7a2 2 0 0 0-2 2v16"/><path d="M14 12h.01"/><path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z"/><path d="M22 21h-3"/></svg>Sala Principal</span>
+          <span class="meta"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 19a4 4 0 0 0-8 0"/><path d="M16 10h2"/><path d="M16 14h2"/><circle cx="9" cy="12" r="3"/><rect x="2" y="5" width="20" height="14" rx="2"/></svg>+18</span>
+          <span class="meta" style="color:#f2efe8"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>Desde 15 €</span>
+          <span class="meta" style="color:#a8a39a"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>Héctor Oaks · all night long</span>
+          <span class="meta" style="color:#a8a39a"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Ruido Blanco · live</span>
+          <span class="meta"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>20 fotos</span>
+          <span class="meta"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Vigo · jueves a sábado</span>
+        </div>
+      </div>
+
+      <div class="grp">
+        <p class="lab">05 · Iconografía (Lucide)</p>
+        <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:14px 8px">
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg></span><span class="nm">CalendarDays</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg></span><span class="nm">Clock3</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21H2"/><path d="M10 3H7a2 2 0 0 0-2 2v16"/><path d="M14 12h.01"/><path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z"/><path d="M22 21h-3"/></svg></span><span class="nm">DoorOpen</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><span class="nm">Ticket</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg></span><span class="nm">Headphones</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></span><span class="nm">Mic</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span class="nm">Flame</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg></span><span class="nm">Sparkle</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 19a4 4 0 0 0-8 0"/><path d="M16 10h2"/><path d="M16 14h2"/><circle cx="9" cy="12" r="3"/><rect x="2" y="5" width="20" height="14" rx="2"/></svg></span><span class="nm">IdCard</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><span class="nm">MapPin</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="nm">Camera</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/></svg></span><span class="nm">CalendarPlus</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span><span class="nm">ArrowUpRight</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><span class="nm">ArrowDown</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span><span class="nm">ArrowRight</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></span><span class="nm">Sliders</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><circle cx="12" cy="12" r="2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg></span><span class="nm">Disc</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span><span class="nm">Users</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg></span><span class="nm">Images</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></span><span class="nm">Instagram</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></span><span class="nm">Menu</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span><span class="nm">X</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span><span class="nm">ChevronRight</span></div>
+          <div class="tile"><span class="bx"><svg class="ic svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></svg></span><span class="nm">Music</span></div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <p class="lab">06 · Botones</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <a href="https://www.fourvenues.com/" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:#e63b2e;color:#0b0b0b;font-weight:900;font-size:15px">Entradas<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <a href="#noches" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:#f2efe8;color:#0b0b0b;font-weight:900;font-size:15px">Ver las noches<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
+          <a href="https://barulloclub.com/entradas" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:999px;border:1px solid #4a4945;color:#f2efe8;font-weight:800;font-size:15px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>Cómo van las entradas</a>
+          <a href="https://barulloclub.com/eventos/barullo-sessions-hector-oaks/ics" aria-label="Añadir al calendario" style="width:44px;height:44px;border-radius:50%;border:1px solid #4a4945;display:flex;align-items:center;justify-content:center;color:#f2efe8;box-sizing:border-box"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/></svg></a>
+          <a href="https://barulloclub.com/galeria" aria-label="Galería" style="width:44px;height:44px;border-radius:50%;background:#e63b2e;display:flex;align-items:center;justify-content:center;color:#0b0b0b"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+        </div>
+        <a href="https://barulloclub.com/galeria" style="display:flex;align-items:center;justify-content:space-between;width:358px;min-height:56px;padding:0 8px 0 24px;border-radius:999px;border:1px solid #4a4945;font-size:16px;font-weight:800;color:#f2efe8;box-sizing:border-box">Todas las fotos<span style="width:40px;height:40px;border-radius:50%;background:#e63b2e;color:#0b0b0b;display:flex;align-items:center;justify-content:center"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

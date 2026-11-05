@@ -19,7 +19,7 @@ export function ProposeCta() {
   return (
     <section className="px-4 py-12 sm:px-8 md:py-20">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 overflow-hidden rounded-lg bg-coal px-5 py-8 ring-1 ring-rule sm:px-12 sm:py-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-14 lg:py-16 2xl:max-w-7xl 3xl:max-w-[100rem]">
-        <h2 className="wide text-[clamp(2.4rem,9vw,5.25rem)] uppercase leading-none text-milk text-balance lg:self-end">
+        <h2 className="wide text-[clamp(2.4rem,9vw,5.25rem)] uppercase leading-none text-milk lg:self-end">
           ¿Tienes una noche en la cabeza?
         </h2>
 

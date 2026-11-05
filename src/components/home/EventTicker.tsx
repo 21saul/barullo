@@ -20,7 +20,7 @@ export function EventTicker({ events }: { events: ClubEvent[] }) {
       className="inline-flex items-baseline gap-2.5 hover:underline"
     >
       <span className="data">{shortDate(e.date)}</span>
-      <span className="caps">{e.title.toUpperCase()}</span>
+      <span className="wide font-black">{e.title.toUpperCase()}</span>
       {e.status === "ultimas" && <span>· ÚLTIMAS</span>}
       {e.status === "agotado" && <span>· AGOTADO</span>}
     </Link>

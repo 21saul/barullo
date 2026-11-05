@@ -1,0 +1,20 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-04T19:58:00Z"},
+  "title": "Invitación Prado · Sala Fantástica",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 529, "h": 189, "title": "Anverso · FANTÁSTICA en perla, datos en colores y la calle más clara"},
+    "Reverso.dc.html": {"x": 609, "y": 0, "w": 529, "h": 189, "title": "Reverso · logo de perla en la hierba"},
+    "AnversoTituloPerla.dc.html": {"x": 0, "y": 309, "w": 529, "h": 189, "title": "Anterior · variante con el título en perla"},
+    "AnversoColores.dc.html": {"x": 609, "y": 309, "w": 529, "h": 189, "title": "Anterior · todo en colores"},
+    "AnversoV3.dc.html": {"x": 0, "y": 618, "w": 529, "h": 189, "title": "Anterior · datos en colchoneta de perla"},
+    "AnversoV2.dc.html": {"x": 609, "y": 618, "w": 529, "h": 189, "title": "Anterior · estrella de laca con margarita"}
+  },
+  "order": ["Main.dc.html", "Reverso.dc.html", "AnversoTituloPerla.dc.html", "AnversoColores.dc.html", "AnversoV3.dc.html", "AnversoV2.dc.html"],
+  "notes": {
+    "titulo": {"x": 0, "y": -300, "text": "Invitación Prado · Sala Fantástica · jueves 19 nov", "kind": "title1", "maxW": 1138}
+  },
+  "designSystems": []
+}

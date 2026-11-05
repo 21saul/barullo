@@ -1,0 +1,26 @@
+{
+ "logo": {
+  "png_css": [
+   72.0,
+   32.0
+  ],
+  "logo_left": 6,
+  "logo_top": 6,
+  "logo_w": 60,
+  "logo_h": 20.23399862353751
+ },
+ "titulo": {
+  "png_css": [
+   351.0,
+   102.0
+  ],
+  "text_left": 4.0,
+  "sala_cap_top": 3.0,
+  "fant_cap_top": 23.0,
+  "fant_base": 90.125,
+  "radius_px_css": [
+   1.9125,
+   6.5
+  ]
+ }
+}

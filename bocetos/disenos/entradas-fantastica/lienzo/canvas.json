@@ -1,0 +1,211 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {
+      "h": 189,
+      "title": "A · Talón rojo · horario",
+      "w": 529,
+      "x": 0,
+      "y": 0
+    },
+    "ObsBillete.dc.html": {
+      "h": 189,
+      "title": "Obsidiana · billete · anverso",
+      "w": 529,
+      "x": 0,
+      "y": 2209
+    },
+    "ObsBilleteRev.dc.html": {
+      "h": 189,
+      "title": "Obsidiana · billete · reverso",
+      "w": 529,
+      "x": 0,
+      "y": 2518
+    },
+    "ObsVertical.dc.html": {
+      "h": 529,
+      "title": "Obsidiana · vertical · anverso",
+      "w": 189,
+      "x": 609,
+      "y": 2209
+    },
+    "ObsVerticalRev.dc.html": {
+      "h": 529,
+      "title": "Obsidiana · vertical · reverso",
+      "w": 189,
+      "x": 878,
+      "y": 2209
+    },
+    "OroA.dc.html": {
+      "h": 189,
+      "title": "A · Talón turquesa",
+      "w": 529,
+      "x": 0,
+      "y": 1269
+    },
+    "OroB.dc.html": {
+      "h": 189,
+      "title": "B · Gran titular oro",
+      "w": 529,
+      "x": 609,
+      "y": 1269
+    },
+    "OroC.dc.html": {
+      "h": 189,
+      "title": "C · Turquesa con talón negro",
+      "w": 529,
+      "x": 1218,
+      "y": 1269
+    },
+    "OroDetalle.dc.html": {
+      "h": 189,
+      "title": "Reverso · oro turquesa detalle",
+      "w": 529,
+      "x": 609,
+      "y": 1578
+    },
+    "OroReverso.dc.html": {
+      "h": 189,
+      "title": "Reverso · rótulo oro turquesa",
+      "w": 529,
+      "x": 0,
+      "y": 1578
+    },
+    "Reverso.dc.html": {
+      "h": 189,
+      "title": "Reverso · relieve lacado",
+      "w": 529,
+      "x": 0,
+      "y": 309
+    },
+    "RojaC.dc.html": {
+      "h": 189,
+      "title": "C · Roja con talón negro",
+      "w": 529,
+      "x": 1218,
+      "y": 0
+    },
+    "TiraB.dc.html": {
+      "h": 189,
+      "title": "B · Gran titular",
+      "w": 529,
+      "x": 609,
+      "y": 0
+    },
+    "MainCalendario.dc.html": {
+      "x": 0,
+      "y": 618,
+      "w": 529,
+      "h": 189,
+      "title": "A · talón calendario (alternativa)"
+    },
+    "MainSello.dc.html": {
+      "x": 609,
+      "y": 618,
+      "w": 529,
+      "h": 189,
+      "title": "A · talón sello (alternativa)"
+    },
+    "PradoB.dc.html": {
+      "x": 0,
+      "y": -820,
+      "w": 529,
+      "h": 189,
+      "title": "B · Prado · con la barra del cartel"
+    },
+    "PradoBLimpio.dc.html": {
+      "x": 609,
+      "y": -820,
+      "w": 529,
+      "h": 189,
+      "title": "B · Prado · sin barra"
+    },
+    "PradoReverso.dc.html": {
+      "x": 0,
+      "y": -511,
+      "w": 529,
+      "h": 189,
+      "title": "Reverso · Prado · logo de perla en la hierba"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-03T09:35:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "titulo",
+    "prado",
+    "rojo",
+    "oro",
+    "obsidiana"
+  ],
+  "notes": {
+    "obsidiana": {
+      "kind": "title1",
+      "maxW": 1067,
+      "text": "Obsidiana nº 12 · otro estilo",
+      "w": 240,
+      "x": 0,
+      "y": 1949
+    },
+    "oro": {
+      "kind": "title1",
+      "maxW": 1747,
+      "text": "Oro turquesa",
+      "w": 240,
+      "x": 0,
+      "y": 1009
+    },
+    "titulo": {
+      "kind": "title1",
+      "maxW": 1747,
+      "text": "Entradas · Sala Fantástica · jueves 19 nov",
+      "w": 240,
+      "x": 0,
+      "y": -1380
+    },
+    "prado": {
+      "kind": "title1",
+      "maxW": 1747,
+      "text": "Prado · la fiesta del cartel (hierba, margaritas, chapa floral)",
+      "w": 240,
+      "x": 0,
+      "y": -1080
+    },
+    "rojo": {
+      "kind": "title1",
+      "maxW": 1747,
+      "text": "Rojo · primeras propuestas",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "PradoB.dc.html",
+    "PradoBLimpio.dc.html",
+    "PradoReverso.dc.html",
+    "Main.dc.html",
+    "TiraB.dc.html",
+    "RojaC.dc.html",
+    "Reverso.dc.html",
+    "MainCalendario.dc.html",
+    "MainSello.dc.html",
+    "OroA.dc.html",
+    "OroB.dc.html",
+    "OroC.dc.html",
+    "OroReverso.dc.html",
+    "OroDetalle.dc.html",
+    "ObsBillete.dc.html",
+    "ObsBilleteRev.dc.html",
+    "ObsVertical.dc.html",
+    "ObsVerticalRev.dc.html"
+  ],
+  "pages": [],
+  "title": "Barullo — Entradas Sala Fantástica"
+}

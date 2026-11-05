@@ -38,7 +38,7 @@ export function AlbumCard({ event, photos }: { event: ClubEvent; photos: string[
       </div>
       <div className="px-3 sm:px-4">
         <p className="text-sm font-bold capitalize text-dust">{shortDate(event.date)}</p>
-        <h3 className="caps mt-1 text-lg leading-tight text-milk transition-colors group-hover:text-acid sm:text-xl">
+        <h3 className="wide mt-1 text-2xl uppercase leading-none text-milk transition-colors group-hover:text-acid sm:text-3xl">
           {event.title}
         </h3>
       </div>

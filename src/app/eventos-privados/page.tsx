@@ -6,7 +6,8 @@ import { SelloMedalla } from "@/components/brand/SelloMedalla";
 import { BookingForm } from "@/components/forms/BookingForm";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { PageHero, HeroLink } from "@/components/ui/PageHero";
-import { PROPON_HERO } from "@/content/heroes";
+import { PROPON_HERO, PROPON_ARCO } from "@/content/heroes";
+import { StillHero } from "@/components/ui/StillHero";
 import { Faq } from "@/components/ui/Faq";
 import { Icon, type IconName } from "@/components/ui/Icon";
 export const metadata: Metadata = {
@@ -33,6 +34,8 @@ const FORMATOS: { icon: IconName; nombre: string; texto: string }[] = [
 ];
 
 export default function EventosPrivadosPage() {
+  // «El arco» (render del riad) sustituye al corredor que se desenrolla cuando to_web.py deja sus ficheros (PROPON_ARCO.ready).
+  const arco = PROPON_ARCO.ready;
   return (
     <>
       <JsonLd data={faqJsonLd([...FAQ_PRIVADOS])} />
@@ -44,8 +47,10 @@ export default function EventosPrivadosPage() {
       />
 
       <PageHero
-        backdrop={PROPON_HERO}
-        alt="Una alfombra persa larga desenrollándose sin fin por el suelo del club"
+        backdrop={arco ? undefined : PROPON_HERO}
+        scene={arco ? <StillHero backdrop={PROPON_ARCO} /> : undefined}
+        compact={arco}
+        alt={arco ? PROPON_ARCO.alt : "Una alfombra persa larga desenrollándose sin fin por el suelo del club"}
         eyebrow="Colectivos · sellos · artistas"
         title="Propón una noche"
         titleClassName="text-[clamp(3.5rem,15vw,9.5rem)]"
@@ -64,7 +69,7 @@ export default function EventosPrivadosPage() {
               <span className="flex size-12 items-center justify-center rounded-full bg-slate text-acid">
                 <Icon name={f.icon} size={22} />
               </span>
-              <h2 className="caps mt-6 text-xl leading-tight text-milk">{f.nombre}</h2>
+              <h2 className="wide mt-6 text-3xl uppercase leading-none text-milk">{f.nombre}</h2>
               <p className="mt-2 text-sm font-semibold leading-snug text-ash">{f.texto}</p>
             </li>
           ))}
@@ -76,7 +81,7 @@ export default function EventosPrivadosPage() {
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PASOS.map((p, i) => (
             <li key={p.t} className="relative rounded-lg bg-coal p-5 ring-1 ring-rule">
-              <span className="data text-5xl font-black leading-none text-acid">{i + 1}</span>
+              <span className="wide text-6xl leading-none text-acid">{i + 1}</span>
               <h3 className="mt-4 text-lg font-black text-milk">{p.t}</h3>
               <p className="mt-1 text-sm font-semibold leading-snug text-ash">{p.d}</p>
             </li>

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Syncthing (la carpeta se sincroniza con el PC remoto) y node_modules anidados (remotion, remotion-bg)
+.stfolder
+.stignore
+.stversions/
+*.sync-conflict-*
+**/node_modules/

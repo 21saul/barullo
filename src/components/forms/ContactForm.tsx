@@ -24,7 +24,7 @@ export function ContactForm() {
       <div className="panel flex flex-col items-center gap-6 p-8 text-center sm:flex-row sm:text-left" role="status">
         <SelloMedalla id="enviado" text="MENSAJE RECIBIDO · BARULLO · " stamped className="size-36 shrink-0" />
         <div>
-          <p className="caps flex items-center justify-center gap-2 text-lg text-milk sm:justify-start">
+          <p className="wide flex items-center justify-center gap-2 text-xl font-bold uppercase text-milk sm:justify-start">
             <Icon name="CircleCheck" className="shrink-0 text-acid" />
             Mensaje enviado
           </p>

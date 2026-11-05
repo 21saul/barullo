@@ -11,6 +11,7 @@ import { DjCristal } from './dj/DjCristal';
 import { DjMedallon } from './dj/DjMedallon';
 import { DjRecorte } from './dj/DjRecorte';
 import { EJ_CRISTAL, EJ_MEDALLON, EJ_RECORTE } from './dj/ejemplos';
+import { Prado, PRADO_DEFAULT } from './Prado';
 
 const DJ_PLANTILLAS = [
   ['DjMedallon', DjMedallon, EJ_MEDALLON],
@@ -81,6 +82,10 @@ export const CartelesRoot: React.FC = () => (
     {/* Agenda del mes (bocetos/animaciones/carteles/05-agenda-mes/): 1080 de ancho, los datos en agenda-AAAA-MM.json */}
     <Composition id="Agenda-Story" component={AgendaStory} durationInFrames={600} fps={30} width={1080} height={1920} defaultProps={agendaDefaults} calculateMetadata={agendaStoryMetadata} />
     <Composition id="Agenda-Feed" component={AgendaFeed} durationInFrames={240} fps={30} width={1080} height={1350} defaultProps={agendaDefaults} />
+    {/* Cartel «Prado» (bocetos/animaciones/carteles/08-fantastica-prado/): 10 s a 60 fps sobre las secuencias de Blender */}
+    <Composition id="Prado-Story" component={Prado} durationInFrames={600} fps={60} width={1080} height={1920} defaultProps={PRADO_DEFAULT} />
+    <Composition id="Prado-Feed" component={Prado} durationInFrames={600} fps={60} width={1080} height={1350}
+      defaultProps={{ ...PRADO_DEFAULT, seqWorld: 'fantastica-prado/feed_world', seqNames: 'fantastica-prado/feed_names' }} />
     {/* Plantillas de anuncio de DJ A/B/C (bocetos/animaciones/carteles/04-dj-plantillas/, código en ./dj/) */}
     {DJ_PLANTILLAS.map(([id, Comp, props]) => (
       <React.Fragment key={id}>

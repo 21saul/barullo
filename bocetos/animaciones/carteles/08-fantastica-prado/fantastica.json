@@ -1,0 +1,6 @@
+{
+  "fecha": "19.11", "dia": "JUEVES", "anio": "2026",
+  "sala": { "nombre": "SALA FANTÁSTICA", "direccion": "RÚA DOS LOUREIROS, 16", "ciudad": "SANTIAGO", "horario": "00:00 — 04:30" },
+  "handle": "@BARULL0_", "extra": "+ MÁS POR CONFIRMAR",
+  "seqWorld": "fantastica-prado/story_world", "seqNames": "fantastica-prado/story_names", "seqFrames": 600
+}

@@ -124,7 +124,7 @@ export function Header() {
               <span
                 className={cn(
                   // Escala con el ancho: la palabra más larga cabe en 360 px.
-                  "wide text-[clamp(3rem,17vw,5rem)] uppercase leading-[0.95] transition-colors",
+                  "wide text-[clamp(3rem,17vw,5rem)] uppercase leading-none transition-colors",
                   isActive(item.href) ? "text-acid" : "text-milk group-hover:text-acid",
                 )}
               >

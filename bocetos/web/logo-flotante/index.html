@@ -1,0 +1,251 @@
+<title>Logo flotante</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one dark column on black; the live 3D viewer is the hero, then the two EEVEE light sketches, then the build notes. */
+:root{--void:#0b0b0b;--ink:#161316;--milk:#f2efe8;--muted:#a69f98;--red:#e63b2e;--chrome:#cfcbc5;--line:#2b2628;
+  --display:'Anton',Impact,'Arial Narrow Bold',sans-serif;--ui:'Space Grotesk',system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--void);color:var(--milk);font-family:var(--ui);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1180px;margin:0 auto}
+.top{padding-block:28px 18px;display:grid;gap:8px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eyebrow b{color:var(--red);font-weight:600}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,8vw,86px);line-height:.95;margin:0;letter-spacing:.01em;text-wrap:balance}
+.lead{max-width:62ch;margin:0;color:var(--chrome);font-size:17px}
+.lead a{color:var(--milk);text-decoration-color:var(--red);text-underline-offset:3px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.6vw,36px);letter-spacing:.02em;margin:0 0 10px;text-wrap:balance}
+section{padding-block:28px;border-top:1px solid var(--line)}
+.stage{position:relative;background:#050405;border:1px solid var(--line);overflow:hidden}
+.stage canvas{display:block;width:100%;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0 0;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);background:var(--ink)}
+.seg button,.btn{font:inherit;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--chrome);background:transparent;border:0;padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--milk);color:var(--void)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.btn{border:1px solid var(--line);background:var(--ink)}
+.btn:hover,.seg button:hover{color:var(--milk)}
+.group{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.hint code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--chrome)}
+.status[hidden]{display:none}
+.status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.sketches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);background:#000}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+figcaption b{color:var(--milk);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 36px}
+.cols>div{min-width:0}
+ul{margin:0;padding-left:18px;display:grid;gap:8px}
+li{max-width:62ch}
+li b{color:var(--milk);font-weight:600}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;max-width:62ch}
+.spec dt{color:var(--muted)}
+.spec dd{margin:0;font-variant-numeric:tabular-nums}
+.ask{border:1px solid var(--red);padding:18px 20px;display:grid;gap:8px;max-width:62ch}
+.ask p{margin:0}
+.ask .eyebrow{color:var(--red)}
+footer{padding-block:24px 0;font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.stage canvas{transition:none}}
+</style>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><b>Barullo</b> · hero del logo · boceto sin renderizar</p>
+  <h1>Logo flotante</h1>
+  <p class="lead">El tratamiento «chrome type» del pin que me pasaste, pero con el logo de Barullo: el lettering kufi en cromo, una corona de espinas con hojas de rosa y seis «rosas-medalla» donde el original lleva rosas: tu medalla de estrella abierta en capas como pétalos, con el rubí engastado en el centro. Lo que ves abajo es la geometría real que ha construido Blender, exportada tal cual y sombreada por tu navegador: sirve para juzgar la composición, las proporciones y el movimiento. El cromo de verdad, el esmalte y el resplandor los pone Cycles en el render final.</p>
+</header>
+
+<section>
+  <div class="stage" id="stage">
+    <canvas id="view" aria-label="Visor 3D del logo flotante"></canvas>
+    <div class="status" id="status">Cargando geometría…</div>
+  </div>
+  <div class="bar">
+    <div class="group">
+      <div class="seg" role="group" aria-label="Acabado">
+        <button type="button" id="f-plata" data-finish="plata" aria-pressed="true">Plata</button>
+        <button type="button" id="f-rubi" data-finish="rubi" aria-pressed="false">Rubí</button>
+      </div>
+      <div class="seg" role="group" aria-label="Formato">
+        <button type="button" id="m-wide" data-fmt="wide" aria-pressed="true">Apaisado 21:9</button>
+        <button type="button" id="m-square" data-fmt="square" aria-pressed="false">Cuadrado</button>
+      </div>
+      <div class="seg" role="group" aria-label="Color de las rosas">
+        <button type="button" id="g-rubi" data-gem="rubi" aria-pressed="true">Rosas rubí</button>
+        <button type="button" id="g-zafiro" data-gem="zafiro" aria-pressed="false">Zafiro</button>
+        <button type="button" id="g-ambar" data-gem="ambar" aria-pressed="false">Ámbar</button>
+      </div>
+    </div>
+    <div class="group">
+      <button type="button" class="btn" id="play">Pausar</button>
+      <button type="button" class="btn" id="cam">Cámara de render</button>
+    </div>
+  </div>
+  <p class="hint">Bucle de 8 s tal como lo verá la web. Arrastra sobre el visor para girarlo y comprobar la pieza por detrás; «Cámara de render» vuelve al encuadre fijo. Geometría: <code>logo.js</code> (GLB en base64 dentro de un script, sin peticiones), 1,2 MB, 240 fotogramas de animación horneados desde Blender. El resplandor va ya a la mitad de la primera versión.</p>
+</section>
+
+<section>
+  <h2>Bocetos de luz</h2>
+  <p class="lead">Dos fotogramas rápidos en EEVEE (24 muestras, mitad de tamaño) para fijar la dirección del material antes de gastar en Cycles. El esmalte y el rubí salen más claros aquí porque EEVEE los lava; en Cycles quedan rojo profundo y el rubí talla facetas de verdad.</p>
+  <div class="sketches" style="margin-top:18px">
+    <figure>
+      <img src="media/eevee-plata.jpg" width="1120" height="480" alt="Fotograma 40 del acabado plata: letras de cromo plateado, corona con espinas y hojas de rosa, rosas-medalla rojas sobre negro">
+      <figcaption><b>Plata</b> · fotograma 40 · letras en cromo, corona y hojas en acero, rosas en esmalte rojo con rubí. Luz de estudio neutra con un solo acento rojo. El que recomiendo.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/eevee-rubi.jpg" width="1120" height="480" alt="Fotograma 160 del acabado rubí: letras de cromo rojo con la misma corona y rosas">
+      <figcaption><b>Rubí</b> · fotograma 160 · letras en cromo rojo. Queda para comparar; con las rosas ya rojas, el rojo en las letras sobra.</figcaption>
+    </figure>
+  </div>
+</section>
+<section>
+  <div class="cols">
+    <div>
+      <h2>Qué hay dentro</h2>
+      <ul>
+        <li><b>Lettering.</b> El wordmark kufi (<code>wordmark-kufi.svg</code>, el mismo del colgante) extruido 7 cm con un bisel redondo de 1,4 cm: ese bisel es lo que enciende el cromo en los bordes, igual que en el pin.</li>
+        <li><b>Corona.</b> Cuatro cuernos que salen del centro hacia las esquinas y dos tallos que se cruzan por detrás, con un centenar de espinas curvadas alternando lado. Todo procedimental, así que se puede espesar o aclarar con un número.</li>
+        <li><b>Hojas de rosa.</b> Modeladas de verdad: ovaladas, con el borde aserrado hacia la punta, plegadas por el nervio central, la punta curvada y los nervios grabados en el metal para que el cromo los dibuje. Van en hojas compuestas de tres foliolos en los cuernos, sueltas en los tallos y a pares detrás de cada rosa.</li>
+        <li><b>Rosas-medalla.</b> Tu medalla abierta en rosa: base de estrella en plata, tres capas de estrella en esmalte rojo giradas 22,5° entre sí y ahuecadas hacia la cámara como pétalos, cada una con su filo de plata, y en el centro el rubí facetado con su bisel y las ocho bolitas del engaste. En el render final llevan además el grabado de la medalla.</li>
+        <li><b>Movimiento.</b> Bucle perfecto de 8 s a 30 fps: guiñada ±13°, cabeceo ±6° al doble de ritmo, un balanceo de ±2° y un vaivén vertical de 1,5 cm. Flota, no gira.</li>
+        <li><b>Luz.</b> HDRI de estudio para los reflejos, el rig «barullo» de la pipeline y dos tiras cálidas detrás para el filo que florece en el bisel. El resplandor va en el compositor (glare, umbral 1,0), así que sólo brilla lo que pasa de blanco.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Qué cambia en el render final</h2>
+      <ul>
+        <li><b>Cromo real.</b> Reflejos del HDRI con rebotes entre letras, espinas y estrellas; el visor sólo refleja un estudio pintado.</li>
+        <li><b>Esmalte con cuerpo.</b> Barniz, profundidad y el rojo de marca sin lavar.</li>
+        <li><b>Motion blur y grano fino.</b> Obturador de 180° para que el vaivén sea suave en la web.</li>
+      </ul>
+      <dl class="spec" style="margin-top:16px">
+        <dt>Script</dt><dd>bocetos/animaciones/logo-flotante/logo_flotante.py</dd>
+        <dt>Fotogramas</dt><dd>240 por formato (apaisado 2240×960 y cuadrado 1080×1080)</dd>
+        <dt>Coste estimado</dt><dd>40–70 s por fotograma en Cycles con la Radeon: 3–5 h por formato, reanudable</dd>
+        <dt>Entrega</dt><dd>webm + mp4 ≤ 2 MB y póster, versionados</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="ask">
+    <p class="eyebrow">Lo que decides tú</p>
+    <p>1 · <b>Acabado:</b> plata (mi recomendación ahora) o rubí.</p>
+    <p>2 · <b>Rosas:</b> rubí, zafiro o ámbar; en el visor puedes probarlas. Si quieres más color, también se puede dar a cada rosa una gema distinta, como en los estilos de la medalla.</p>
+    <p>3 · <b>Corona:</b> así de densa, más limpia (menos espinas, más hoja) o más salvaje.</p>
+    <p>4 · <b>Dónde va:</b> si es para la home sustituiría al colgante; si es para redes, renderizo el cuadrado primero.</p>
+    <p>Con eso lanzo Cycles. Si quieres ver antes un único fotograma a calidad final (unos 2 minutos), lo saco antes de la animación.</p>
+  </div>
+</section>
+
+<footer>Referencia: pin de ARTIFXT «Flourescent Adolescent» en Pinterest (848084173626196842). Boceto generado con Blender 5.2; visor en tiempo real con three.js.</footer>
+</div>
+<script src="media/logo.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const stage = document.getElementById('stage'), canvas = document.getElementById('view'), status = document.getElementById('status');
+const FINISH = {
+  plata: { 'MAT-letters': 0xf2f2f5, 'MAT-wreath': 0x8d8e93 },
+  rubi:  { 'MAT-letters': 0xd11b0f, 'MAT-wreath': 0x8d8e93 },
+};
+const GEM = {
+  rubi:   { 'MAT-petal': 0xb3140f, 'MAT-gem': 0xf5101c },
+  zafiro: { 'MAT-petal': 0x16318f, 'MAT-gem': 0x2452ff },
+  ambar:  { 'MAT-petal': 0xc9620e, 'MAT-gem': 0xffa32e },
+};
+const DIST = { wide: 2.55, square: 3.1 };
+let finish = 'plata', gem = 'rubi', fmt = 'wide', playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer, scene, camera, composer, bloom, controls, mixer, clock, mats = {};
+
+function studioEnv() {
+  // a painted studio: black room, one long warm bar at the zenith, a gradient key panel behind the camera,
+  // a red panel to the right and a thin warm strip low: what the chrome will "see"
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#020202'; g.fillRect(0, 0, 1024, 512);
+  const box = (x, y, w, h, fill, blur) => { g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = fill; g.fillRect(x, y, w, h); g.restore(); };
+  box(60, 30, 900, 56, '#fff1d6', 16);
+  const key = g.createLinearGradient(0, 120, 0, 330); key.addColorStop(0, '#ffffff'); key.addColorStop(1, '#1a1a1a');
+  box(560, 120, 420, 210, key, 20);
+  box(80, 150, 230, 190, '#f3f3ff', 24);
+  box(300, 190, 120, 90, '#ff3a28', 30);
+  box(120, 390, 780, 26, '#ffd6a8', 12);
+  box(640, 402, 160, 30, '#ff4a30', 24);
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function fov() { const h = 2 * Math.atan(18 / 62); return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(h / 2) / camera.aspect)); }
+function resize() {
+  const w = Math.max(240, stage.clientWidth), h = Math.round(fmt === 'wide' ? w * 9 / 21 : w);
+  renderer.setSize(w, h, false); canvas.style.height = h + 'px'; composer.setSize(w, h); bloom.setSize(w, h);
+  camera.aspect = w / h; camera.fov = fov(); camera.updateProjectionMatrix();
+}
+function resetCamera() { camera.position.set(0, 0.02, DIST[fmt]); controls.target.set(0, 0, 0); controls.update(); }
+function applyFinish() {
+  for (const [name, hex] of Object.entries({ ...FINISH[finish], ...GEM[gem] })) if (mats[name]) mats[name].color.setHex(hex);
+}
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = clock.getDelta();
+  if (mixer && playing) mixer.update(dt);
+  controls.update(); composer.render();
+}
+
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x040304);
+  camera = new THREE.PerspectiveCamera(30, 21 / 9, 0.05, 40);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(studioEnv()).texture;
+  const warm = new THREE.DirectionalLight(0xffe0b0, 2.2); warm.position.set(-1.6, 2.2, 1.8); scene.add(warm);
+  const red = new THREE.PointLight(0xff3a2a, 9, 0, 2); red.position.set(2.4, -1.3, 1.4); scene.add(red);
+  const fill = new THREE.DirectionalLight(0xfff6ee, 0.6); fill.position.set(1.5, -0.5, 3); scene.add(fill);
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(800, 340), 0.32, 0.5, 0.9); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  controls = new OrbitControls(camera, canvas); controls.enablePan = false; controls.enableZoom = false; controls.enableDamping = true;
+  controls.minDistance = 1.2; controls.maxDistance = 6; controls.rotateSpeed = 0.6;
+  clock = new THREE.Clock();
+  resize(); resetCamera(); addEventListener('resize', resize);
+  const b64 = window.LOGO_GLB || '';
+  const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)).buffer;
+  new GLTFLoader().parse(bin, '', g => {
+    g.scene.traverse(o => { if (o.isMesh) { mats[o.material.name] = o.material; o.material.envMapIntensity = 1.3; } });
+    scene.add(g.scene);
+    mixer = new THREE.AnimationMixer(g.scene);
+    if (g.animations.length) mixer.clipAction(g.animations[0]).play();
+    applyFinish(); status.hidden = true;
+  }, e => { status.textContent = 'No se pudo leer la geometría: ' + ((e && e.message) || e); });
+  tick();
+} catch (e) { status.textContent = 'Tu navegador no puede abrir el visor 3D; mira los bocetos de abajo'; }
+
+for (const b of document.querySelectorAll('[data-finish]')) b.addEventListener('click', () => {
+  finish = b.dataset.finish; applyFinish();
+  for (const x of document.querySelectorAll('[data-finish]')) x.setAttribute('aria-pressed', String(x === b));
+});
+for (const b of document.querySelectorAll('[data-gem]')) b.addEventListener('click', () => {
+  gem = b.dataset.gem; applyFinish();
+  for (const x of document.querySelectorAll('[data-gem]')) x.setAttribute('aria-pressed', String(x === b));
+});
+for (const b of document.querySelectorAll('[data-fmt]')) b.addEventListener('click', () => {
+  fmt = b.dataset.fmt; resize(); resetCamera();
+  for (const x of document.querySelectorAll('[data-fmt]')) x.setAttribute('aria-pressed', String(x === b));
+});
+const play = document.getElementById('play'); play.textContent = playing ? 'Pausar' : 'Reproducir';
+play.addEventListener('click', () => { playing = !playing; play.textContent = playing ? 'Pausar' : 'Reproducir'; });
+document.getElementById('cam').addEventListener('click', resetCamera);
+</script>

@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import { SITE } from "@/content/site";
-import { getUpcomingEvents, getUpcomingMonths, getPastEvents } from "@/lib/events";
-import { monthYear } from "@/lib/dates";
+import { AGENDA_CABINA, AGENDA_HERO } from "@/content/heroes";
+import { getUpcomingEvents, getUpcomingMonths, getGalleryAlbums } from "@/lib/events";
+import { filterCounts } from "@/lib/agenda";
+import { shortDate, isToday } from "@/lib/dates";
 import { itemListJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 import { EventList } from "@/components/events/EventRow";
-import { Section, SectionHeading } from "@/components/ui/Section";
+import { NextNightCard } from "@/components/events/NextNightCard";
+import { AgendaFilters } from "@/components/events/AgendaFilters";
+import { MonthNav } from "@/components/events/MonthNav";
+import { PastNights } from "@/components/events/PastNights";
+import { Section } from "@/components/ui/Section";
 import { PageHero, HeroLink } from "@/components/ui/PageHero";
-import { AgendaScene } from "@/components/events/AgendaScene";
-import { parse } from "date-fns";
+import { StillHero } from "@/components/ui/StillHero";
 
 export const metadata: Metadata = {
   title: "Agenda de eventos",
@@ -24,10 +30,20 @@ export const metadata: Metadata = {
 
 export const revalidate = 1800;
 
+/**
+ * La agenda, pensada para abrirse desde el enlace de Instagram y para una
+ * cosa: ver cuándo hay noche, quién pincha y comprar.
+ *   héroe («La cabina», el plano al que llega la cámara desde la home) → la
+ *   próxima noche en grande → filtros → la lista por meses, con la regla de
+ *   cada mes y el botón de entradas en cada fila → las últimas noches en fotos.
+ * La lista entera viaja en el HTML; los filtros sólo esconden.
+ */
 export default async function AgendaPage() {
   const upcoming = await getUpcomingEvents();
   const months = await getUpcomingMonths();
-  const past = await getPastEvents(6);
+  const albums = (await getGalleryAlbums()).slice(0, 6);
+  const next = upcoming[0];
+  const cabina = AGENDA_CABINA.ready;
 
   return (
     <>
@@ -40,48 +56,44 @@ export default async function AgendaPage() {
       />
 
       <PageHero
-        scene={<AgendaScene events={upcoming} />}
+        backdrop={cabina ? undefined : AGENDA_HERO}
+        scene={cabina ? <StillHero backdrop={AGENDA_CABINA} /> : undefined}
+        compact={cabina}
+        alt={cabina ? AGENDA_CABINA.alt : "Los carteles de las próximas noches de Barullo pegados en una pared, bajo el neón rojo del club"}
         eyebrow={`${SITE.city} · jueves a sábado`}
         title="Agenda"
         lead={
           <p>
-            {upcoming.length} noches por delante en Barullo: fechas, line-up, horarios y entradas.
+            {upcoming.length} noches por delante en Barullo.
+            {next && (
+              <>
+                {" "}
+                La próxima, {isToday(next.date) ? "hoy" : `el ${format(next.date, "EEEE d", { locale: es })}`}: {next.title}.
+              </>
+            )}
           </p>
         }
       >
         <HeroLink href="#noches" primary>
-          Ver todas las noches
+          Ver las noches
         </HeroLink>
         <HeroLink href="/entradas">Cómo funcionan las entradas</HeroLink>
       </PageHero>
 
-      <div className="relative">
-        <Section className="pb-0 pt-8 md:pt-10" id="noches">
-          {/* Filtro por mes. Cada mes es una URL propia: es donde se pesca el
-              long-tail de "eventos en Vigo <mes>". */}
-          {months.length > 1 && (
-            <nav aria-label="Filtrar por mes" className="flex flex-wrap gap-2">
-              <span className="inline-flex min-h-10 items-center rounded-pill bg-milk px-4 text-sm font-extrabold text-void">
-                Todo
-              </span>
-              {months.map((m) => (
-                <Link
-                  key={m.key}
-                  href={`/agenda/${m.key}`}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-pill border border-edge px-4 text-sm font-extrabold text-milk transition-colors hover:border-acid hover:text-acid"
-                >
-                  <span className="first-letter:uppercase">
-                    {monthYear(parse(m.key, "yyyy-MM", new Date()))}
-                  </span>
-                  <span className="text-dust">{m.count}</span>
-                </Link>
-              ))}
-            </nav>
-          )}
+      {next && (
+        <Section className="pb-0 pt-8 md:pt-12">
+          <p className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-wider text-acid">
+            <span aria-hidden="true" className="size-2 rounded-full bg-acid animate-pulse-dot" />
+            Próxima noche
+            <span className="font-extrabold normal-case tracking-normal text-dust">
+              · {isToday(next.date) ? "hoy" : shortDate(next.date)}
+            </span>
+          </p>
+          <NextNightCard event={next} />
         </Section>
-      </div>
+      )}
 
-      <Section className="pt-6">
+      <Section className="pt-8 md:pt-12" id="noches">
         {upcoming.length === 0 ? (
           <p className="text-ash">
             No hay fechas publicadas ahora mismo. Síguenos en{" "}
@@ -91,22 +103,16 @@ export default async function AgendaPage() {
             para enterarte de los próximos anuncios.
           </p>
         ) : (
-          <EventList events={upcoming} byMonth priorityCount={3} />
+          <AgendaFilters
+            counts={filterCounts(upcoming)}
+            months={<MonthNav months={months} total={upcoming.length} />}
+          >
+            <EventList events={upcoming} byMonth priorityCount={3} />
+          </AgendaFilters>
         )}
       </Section>
 
-      {past.length > 0 && (
-        <Section>
-          <SectionHeading
-            title="Ya sonó"
-            description="Las últimas noches del club. Las fotos de cada una están en la galería."
-            action={{ href: "/galeria", label: "Galería" }}
-          />
-          <div className="opacity-70 transition-opacity hover:opacity-100">
-            <EventList events={past} />
-          </div>
-        </Section>
-      )}
+      <PastNights albums={albums} />
     </>
   );
 }

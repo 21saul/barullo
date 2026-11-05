@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "Enlaces",
   description: `Todos los enlaces de ${SITE.name}: entradas, agenda, galería y redes.`,
   robots: { index: false, follow: true },
+  alternates: { canonical: "/links" },
 };
 
 export const revalidate = 900;
@@ -40,10 +41,12 @@ export default async function LinksPage() {
   return (
     <div className="relative min-h-screen-safe overflow-hidden px-5 pb-16 pt-8">
       <div className="relative mx-auto w-full max-w-md">
+        {/* El wordmark es la portada; el h1 va para lectores y buscadores. */}
+        <h1 className="sr-only">{`${SITE.name} · Enlaces`}</h1>
         <div>
           {/* El wordmark animado vive aquí: es la portada de quien llega
               desde la bio de Instagram. Entra diferido, como en la home. */}
-          <BrandHero loop={WORDMARK_LOOP} alt={`${SITE.name} · ${SITE.tagline}`} />
+          <BrandHero loop={WORDMARK_LOOP} alt={`${SITE.name} · ${SITE.tagline}`} sizes="(max-width: 640px) 100vw, 28rem" />
           <p className="mt-4 text-center text-sm text-ash">{SITE.tagline}</p>
         </div>
 
@@ -67,7 +70,7 @@ export default async function LinksPage() {
               <p className="text-xs font-extrabold text-acid">
                 {relativeLabel(next.date)} · {time(next.date)}
               </p>
-              <p className="caps mt-1 line-clamp-2 text-base leading-tight text-milk">
+              <p className="mt-1 line-clamp-2 wide uppercase text-lg font-bold leading-tight text-milk">
                 {next.title}
               </p>
             </div>
