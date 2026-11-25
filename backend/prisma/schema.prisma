@@ -1,0 +1,449 @@
+// Esquema de datos del backend de Barullo (backend/plan.md §5).
+//
+// Reglas para que el paso a MySQL sea mecánico (§5.1). Las vigila test/arch/schema.test.ts:
+//   · Sin `enum` ni `Json`: los valores cerrados son String validados con zod (src/domain/) y las listas son tablas.
+//   · Sin tipos nativos `@db.*`, sin Decimal, BigInt ni Bytes.
+//   · Identificador entero autoincremental en todas las tablas.
+//   · Claves únicas solo sobre texto normalizado (slugs en minúsculas ASCII, correos en minúsculas, códigos fijos).
+//   · Tres clases de texto. Sin marca es `corto` (191 caracteres). Las otras dos llevan una marca al final de la
+//     línea para anotarlas de golpe el día del cambio:
+//         // @texto url     → 2048 caracteres  (VARCHAR(2048))
+//         // @texto largo   → 20 000 caracteres (MEDIUMTEXT). Nunca llevan @default: MySQL no lo admite en TEXT.
+//
+// El esquema solo lo cambia la sesión coordinadora. Tras cambiarlo: `npm run db:migrate` y `npm run db:generate`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ───────────────────────────────────────── Agenda ─────────────────────────────────────────
+
+/// La noche. Es «pasada» cuando endsAt es anterior a ahora: no hay campo para eso.
+model Event {
+  id               Int       @id @default(autoincrement())
+  slug             String    @unique
+  title            String
+  tagline          String?
+  kind             String    @default("club")
+  startsAt         DateTime
+  endsAt           DateTime
+  room             String    @default("")
+  venueId          Int?
+  venue            Venue?    @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  rama             String?
+  flyerId          Int?
+  flyer            Media?    @relation("EventFlyer", fields: [flyerId], references: [id], onDelete: Restrict)
+  coverId          Int?
+  cover            Media?    @relation("EventCover", fields: [coverId], references: [id], onDelete: Restrict)
+  priceFromCents   Int?
+  ticketUrl        String? // @texto url
+  ticketProvider   String?
+  status           String    @default("anunciado")
+  minAge           Int       @default(18)
+  description      String // @texto largo
+  featured         Boolean   @default(false)
+  galleryPublished Boolean   @default(false)
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  performances Performance[]
+  genres       EventGenre[]
+  photos       Photo[]
+
+  @@index([startsAt])
+  @@index([endsAt])
+  @@index([publishedAt])
+  @@index([venueId])
+  @@index([flyerId])
+  @@index([coverId])
+}
+
+/// Una línea del line-up. Si hay artista y nombre, manda el nombre.
+model Performance {
+  id          Int      @id @default(autoincrement())
+  eventId     Int
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  artistId    Int?
+  artist      Artist?  @relation(fields: [artistId], references: [id], onDelete: Restrict)
+  name        String?
+  role        String?
+  isHeadliner Boolean  @default(false)
+  position    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([eventId, position])
+  @@index([artistId])
+}
+
+model Artist {
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique
+  name          String
+  sound         String?
+  bio           String? // @texto largo
+  photoId       Int?
+  photo         Media?   @relation("ArtistPhoto", fields: [photoId], references: [id], onDelete: Restrict)
+  instagram     String? // @texto url
+  soundcloud    String? // @texto url
+  isResident    Boolean  @default(false)
+  residentSince Int?
+  position      Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  performances Performance[]
+
+  @@index([photoId])
+}
+
+/// El sitio donde se celebra una noche. Barullo se mueve: el sitio va con cada noche.
+model Venue {
+  id         Int      @id @default(autoincrement())
+  slug       String   @unique
+  name       String
+  street     String?
+  postalCode String?
+  city       String?
+  region     String?
+  country    String?
+  lat        Float?
+  lng        Float?
+  capacity   Int?
+  mapsUrl    String? // @texto url
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  events Event[]
+}
+
+model Genre {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events EventGenre[]
+}
+
+model EventGenre {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  genreId   Int
+  genre     Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, genreId])
+  @@index([eventId, position])
+  @@index([genreId])
+}
+
+// ───────────────────────────────────────── Fotos ──────────────────────────────────────────
+
+/// Un fichero subido. storageKey es la ruta dentro de uploads/ (siempre con `/`); originalKey, dentro de originals/.
+model Media {
+  id           Int      @id @default(autoincrement())
+  kind         String
+  storageKey   String   @unique
+  originalKey  String?
+  mime         String
+  width        Int
+  height       Int
+  bytes        Int
+  sha256       String
+  alt          String?
+  focusX       Int      @default(50)
+  focusY       Int      @default(50)
+  hasWatermark Boolean  @default(false)
+  creditTitle  String?
+  author       String?
+  license      String?
+  sourceUrl    String? // @texto url
+  uploadedById Int?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  eventFlyers   Event[]        @relation("EventFlyer")
+  eventCovers   Event[]        @relation("EventCover")
+  photos        Photo[]
+  pageBlocks    PageBlock[]
+  artistPhotos  Artist[]       @relation("ArtistPhoto")
+  siteOrgImages SiteSettings[] @relation("SiteOrgImage")
+  pageOgImages  Page[]         @relation("PageOgImage")
+
+  @@index([sha256])
+  @@index([kind])
+  @@index([uploadedById])
+}
+
+/// Una foto dentro del álbum de una noche.
+model Photo {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  mediaId   Int
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, mediaId])
+  @@index([eventId, position])
+  @@index([mediaId])
+}
+
+// ───────────────────────────────────────── Sitio ──────────────────────────────────────────
+
+/// Una sola fila, siempre con id 1.
+model SiteSettings {
+  id                    Int      @id @default(autoincrement())
+  name                  String
+  legalName             String
+  city                  String
+  region                String
+  country               String
+  locale                String
+  tagline               String
+  taxId                 String?
+  registryInfo          String? // @texto largo
+  url                   String // @texto url
+  shortDescription      String // @texto largo
+  street                String
+  postalCode            String
+  lat                   Float
+  lng                   Float
+  phone                 String
+  email                 String
+  bookingEmail          String
+  privateEmail          String
+  openingHoursText      String
+  capacity              Int
+  minAge                Int
+  defaultTicketProvider String
+  priceRange            String
+  orgImageId            Int?
+  orgImage              Media?   @relation("SiteOrgImage", fields: [orgImageId], references: [id], onDelete: Restrict)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([orgImageId])
+}
+
+model SocialLink {
+  id        Int      @id @default(autoincrement())
+  network   String   @unique
+  label     String
+  url       String // @texto url
+  position  Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Una fila por día abierto. opens y closes son horas `HH:MM`.
+model OpeningHours {
+  id        Int      @id @default(autoincrement())
+  weekday   String   @unique
+  opens     String
+  closes    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NavLink {
+  id          Int      @id @default(autoincrement())
+  menu        String
+  label       String
+  href        String // @texto url
+  description String?
+  position    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([menu, position])
+}
+
+// ──────────────────────────────────── Páginas y textos ────────────────────────────────────
+
+/// Una fila por página. El conjunto de claves es fijo: se editan, no se crean ni se borran.
+/// Un campo vacío significa «la web usa su texto calculado». ogTitle y ogDescription son para redes, cuando la
+/// página quiere unos distintos de los de buscadores; vacíos, la web los deriva de seoTitle y seoDescription.
+model Page {
+  id             Int      @id @default(autoincrement())
+  key            String   @unique
+  seoTitle       String?
+  seoDescription String? // @texto largo
+  ogTitle        String?
+  ogDescription  String? // @texto largo
+  ogImageId      Int?
+  ogImage        Media?   @relation("PageOgImage", fields: [ogImageId], references: [id], onDelete: Restrict)
+  heroEyebrow    String?
+  heroTitle      String?
+  heroLead       String? // @texto largo
+  heroLeadLang   String?
+  heroAlt        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  blocks PageBlock[]
+
+  @@index([ogImageId])
+}
+
+/// Un elemento de una lista de una página. Qué grupos existen y qué campos usa cada uno lo fija el registro
+/// de bloques (src/domain/).
+model PageBlock {
+  id        Int      @id @default(autoincrement())
+  pageId    Int
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  group     String
+  key       String?
+  position  Int
+  eyebrow   String?
+  title     String?
+  text      String? // @texto largo
+  icon      String?
+  mediaId   Int?
+  media     Media?   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  href      String? // @texto url
+  ctaLabel  String?
+  lang      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId, group, position])
+  @@index([mediaId])
+}
+
+model Faq {
+  id        Int      @id @default(autoincrement())
+  group     String
+  question  String
+  answer    String // @texto largo
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([group, position])
+}
+
+/// updatedOn es un día `AAAA-MM-DD`, no un instante.
+model LegalDoc {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  title       String
+  description String
+  updatedOn   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sections LegalSection[]
+}
+
+/// El cuerpo admite marcadores de los ajustes del sitio: {{site.name}}, {{site.email}}…
+model LegalSection {
+  id        Int      @id @default(autoincrement())
+  docId     Int
+  doc       LegalDoc @relation(fields: [docId], references: [id], onDelete: Cascade)
+  heading   String
+  body      String // @texto largo
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([docId, position])
+}
+
+// ───────────────────────────────────────── Buzón ──────────────────────────────────────────
+
+model Subscriber {
+  id               Int      @id @default(autoincrement())
+  email            String   @unique
+  status           String   @default("activo")
+  source           String?
+  consentAt        DateTime
+  unsubscribeToken String   @unique
+  ipHash           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String
+  message   String // @texto largo
+  status    String   @default("nuevo")
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// preferredDate es un día `AAAA-MM-DD`, no un instante.
+model BookingRequest {
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String
+  phone         String
+  preferredDate String
+  people        Int
+  kind          String
+  message       String? // @texto largo
+  status        String   @default("nueva")
+  ipHash        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// ───────────────────────────────────────── Acceso ─────────────────────────────────────────
+
+/// passwordHash incluye el algoritmo, sus parámetros y la sal. Nunca la contraseña.
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("editor")
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions Session[]
+  uploads  Media[]
+}
+
+/// tokenHash es la huella del token. El token nunca se guarda.
+model Session {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+}

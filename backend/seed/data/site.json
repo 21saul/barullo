@@ -1,0 +1,190 @@
+{
+  "settings": {
+    "name": "Barullo",
+    "legalName": "Barullo Club",
+    "url": "https://barulloclub.com",
+    "city": "Vigo",
+    "region": "Pontevedra",
+    "country": "ES",
+    "locale": "es-ES",
+    "tagline": "Fiesta de música urbana y cultura club en Galicia",
+    "shortDescription": "Barullo Club es una fiesta nacida de la música urbana, hecha de forma independiente en Vigo y con Galicia en el horizonte: sonidos nuevos, talento emergente y una pista segura para todo el mundo. Agenda, entradas y fotos de cada noche.",
+    "street": "Rúa do Areal, 00",
+    "postalCode": "36201",
+    "lat": 42.2374,
+    "lng": -8.7196,
+    "phone": "+34 986 00 00 00",
+    "email": "hola@barulloclub.com",
+    "bookingEmail": "booking@barulloclub.com",
+    "privateEmail": "eventos@barulloclub.com",
+    "openingHoursText": "Jue 23:59–05:30 · Vie y Sáb 23:59–06:30",
+    "capacity": 400,
+    "minAge": 18,
+    "defaultTicketProvider": "fourvenues",
+    "taxId": null,
+    "registryInfo": null,
+    "priceRange": "€€",
+    "orgImage": "fotos/2025-09-05/01.jpg"
+  },
+  "socials": [
+    {
+      "network": "instagram",
+      "url": "https://instagram.com/barulloclub",
+      "label": "Instagram"
+    },
+    {
+      "network": "tiktok",
+      "url": "https://tiktok.com/@barulloclub",
+      "label": "TikTok"
+    },
+    {
+      "network": "soundcloud",
+      "url": "https://soundcloud.com/barulloclub",
+      "label": "SoundCloud"
+    },
+    {
+      "network": "spotify",
+      "url": "https://open.spotify.com/user/barulloclub",
+      "label": "Spotify"
+    },
+    {
+      "network": "youtube",
+      "url": "https://youtube.com/@barulloclub",
+      "label": "YouTube"
+    },
+    {
+      "network": "ra",
+      "url": "https://ra.co/clubs/00000",
+      "label": "Resident Advisor"
+    }
+  ],
+  "hours": [
+    {
+      "weekday": "Thursday",
+      "opens": "23:59",
+      "closes": "05:30"
+    },
+    {
+      "weekday": "Friday",
+      "opens": "23:59",
+      "closes": "06:30"
+    },
+    {
+      "weekday": "Saturday",
+      "opens": "23:59",
+      "closes": "06:30"
+    }
+  ],
+  "nav": {
+    "header": [
+      {
+        "label": "Agenda",
+        "href": "/agenda",
+        "description": null
+      },
+      {
+        "label": "El club",
+        "href": "/club",
+        "description": null
+      },
+      {
+        "label": "Galería",
+        "href": "/galeria",
+        "description": null
+      },
+      {
+        "label": "Contacto",
+        "href": "/contacto",
+        "description": null
+      }
+    ],
+    "footer-noches": [
+      {
+        "label": "Agenda",
+        "href": "/agenda",
+        "description": null
+      },
+      {
+        "label": "Entradas",
+        "href": "/entradas",
+        "description": null
+      },
+      {
+        "label": "Galería",
+        "href": "/galeria",
+        "description": null
+      }
+    ],
+    "footer-club": [
+      {
+        "label": "Sobre Barullo",
+        "href": "/club",
+        "description": null
+      },
+      {
+        "label": "Manifesto",
+        "href": "/club#manifesto",
+        "description": null
+      },
+      {
+        "label": "Propón una noche",
+        "href": "/eventos-privados",
+        "description": null
+      },
+      {
+        "label": "Contacto",
+        "href": "/contacto",
+        "description": null
+      }
+    ],
+    "footer-legal": [
+      {
+        "label": "Normas de acceso",
+        "href": "/legal/admision",
+        "description": null
+      },
+      {
+        "label": "Privacidad",
+        "href": "/legal/privacidad",
+        "description": null
+      },
+      {
+        "label": "Cookies",
+        "href": "/legal/cookies",
+        "description": null
+      },
+      {
+        "label": "Aviso legal",
+        "href": "/legal/aviso-legal",
+        "description": null
+      },
+      {
+        "label": "Créditos de fotos",
+        "href": "/legal/creditos",
+        "description": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Agenda completa",
+        "href": "/agenda",
+        "description": "Todas las fechas"
+      },
+      {
+        "label": "Galería",
+        "href": "/galeria",
+        "description": "Las fotos de cada noche"
+      },
+      {
+        "label": "El club",
+        "href": "/club",
+        "description": "Quiénes somos y residentes"
+      },
+      {
+        "label": "Propón una noche",
+        "href": "/eventos-privados",
+        "description": "Colectivos, sellos y artistas"
+      }
+    ]
+  }
+}
