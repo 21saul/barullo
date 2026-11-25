@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "scripts/**",
     // `remotion/` es otro proyecto, con su propio package.json y sus reglas.
     "remotion/**",
+    // `backend/` también: es el servicio de la API, con su propio package.json.
+    "backend/**",
   ]),
 ]);
 
