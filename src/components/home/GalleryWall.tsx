@@ -25,7 +25,15 @@ const SPEEDS = [14, -10, 18, -13, 11, -16, 12];
  * se mueven con transform en un bucle de requestAnimationFrame, sin estado
  * de React por fotograma.
  */
-export function GalleryWall({ photos, total }: { photos: WallPhoto[]; total: number }) {
+export function GalleryWall({
+  photos,
+  total,
+  title = "Noches pasadas",
+}: {
+  photos: WallPhoto[];
+  total: number;
+  title?: string;
+}) {
   const cols = SPEEDS.map((_, c) => photos.filter((_, i) => i % SPEEDS.length === c));
   const colRefs = useRef<(HTMLDivElement | null)[]>([]);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -80,7 +88,7 @@ export function GalleryWall({ photos, total }: { photos: WallPhoto[]; total: num
 
   return (
     <Section>
-      <SectionHeading title="Noches pasadas" action={{ href: "/galeria", label: `Galería · ${total}` }} />
+      <SectionHeading title={title} action={{ href: "/galeria", label: `Galería · ${total}` }} />
 
       <div
         ref={boxRef}

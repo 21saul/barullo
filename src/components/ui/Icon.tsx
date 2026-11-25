@@ -101,6 +101,11 @@ const SHAPES: Record<IconName, ReactNode> = {
   SlidersHorizontal: <><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></>,
 };
 
+/** `name` si es un icono conocido; si no (un texto libre de la API, por ejemplo), `fallback`. */
+export function iconNameOr(name: string | null | undefined, fallback: IconName): IconName {
+  return name != null && Object.hasOwn(SHAPES, name) ? (name as IconName) : fallback;
+}
+
 /**
  * Icono de Lucide. Es un SVG plano: no monta ningún componente de cliente.
  *

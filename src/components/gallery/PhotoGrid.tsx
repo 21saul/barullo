@@ -4,13 +4,8 @@ import Image from "next/image";
 import { useEffect, useId } from "react";
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 import "photoswipe/style.css";
-import SIZES from "@/content/photo-sizes.json";
 import { Icon } from "@/components/ui/Icon";
-
-const sizeOf = (src: string): [number, number] => {
-  const s = (SIZES as Record<string, number[]>)[src];
-  return s ? [s[0], s[1]] : [1600, 1067];
-};
+import type { Photo } from "@/lib/types";
 
 /**
  * Mosaico de fotos (columnas de alto natural, sin recortar) que se abre en
@@ -19,7 +14,7 @@ const sizeOf = (src: string): [number, number] => {
  *
  * El visor (PhotoSwipe) se descarga sólo al tocar la primera foto.
  */
-export function PhotoGrid({ photos, title }: { photos: string[]; title: string }) {
+export function PhotoGrid({ photos, title }: { photos: Photo[]; title: string }) {
   const id = `g${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
@@ -38,8 +33,7 @@ export function PhotoGrid({ photos, title }: { photos: string[]; title: string }
 
   return (
     <ul id={id} className="columns-2 gap-2 sm:columns-3 sm:gap-3 lg:columns-4">
-      {photos.map((src, i) => {
-        const [w, h] = sizeOf(src);
+      {photos.map(({ src, width: w, height: h }, i) => {
         return (
           <li key={`${src}-${i}`} className="mb-2 break-inside-avoid sm:mb-3">
             <a

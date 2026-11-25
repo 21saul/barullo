@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/content/site";
+import { getSite } from "@/lib/site";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const site = await getSite();
   return {
     rules: [
       {
@@ -12,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/links", "/api/"],
       },
     ],
-    sitemap: new URL("/sitemap.xml", SITE.url).toString(),
-    host: SITE.url,
+    sitemap: new URL("/sitemap.xml", site.url).toString(),
+    host: site.url,
   };
 }

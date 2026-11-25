@@ -1,5 +1,6 @@
-import { addDays, endOfDay, isWithinInterval, startOfDay, startOfWeek } from "date-fns";
+import { addSiteDays, endOfSiteDay, startOfSiteWeek } from "@/lib/dates";
 import type { ClubEvent } from "@/content/events";
+import type { Site } from "@/lib/types";
 import { RAMAS, ramaOf, type RamaId } from "@/content/ramas";
 
 /** Una noche es gratis si lo dice el estado o si el precio mínimo es 0. */
@@ -18,9 +19,37 @@ export const priceLabel = (e: ClubEvent) =>
  * lunes ya apunta al finde que viene; el domingo por la noche el finde se ha acabado y la etiqueta desaparece.
  */
 export const isThisWeekend = (d: Date, now = new Date()) => {
-  const monday = startOfWeek(now, { weekStartsOn: 1 });
-  return isWithinInterval(d, { start: startOfDay(addDays(monday, 3)), end: endOfDay(addDays(monday, 6)) });
+  const monday = startOfSiteWeek(now);
+  const t = d.getTime();
+  return t >= addSiteDays(monday, 3).getTime() && t <= endOfSiteDay(addSiteDays(monday, 6)).getTime();
 };
+
+/** Dónde es una noche, con los datos que haya. */
+export interface Place {
+  name: string;
+  street?: string;
+  postalCode?: string;
+  city?: string;
+  region?: string;
+  country?: string;
+}
+
+/**
+ * El sitio de una noche: su sala, si la tiene enlazada (Barullo se mueve de sala), con lo que se sepa de ella; si no,
+ * el club con su dirección. De una sala no se inventa nada: un dato que falta, falta.
+ */
+export function placeOf(event: Pick<ClubEvent, "venue">, site: Pick<Site, "name" | "address">): Place {
+  const venue = event.venue;
+  if (!venue) return { name: site.name, ...site.address };
+  return {
+    name: venue.name,
+    ...(venue.street && { street: venue.street }),
+    ...(venue.postalCode && { postalCode: venue.postalCode }),
+    ...(venue.city && { city: venue.city }),
+    ...(venue.region && { region: venue.region }),
+    ...(venue.country && { country: venue.country }),
+  };
+}
 
 /** Cuántas noches hay por rama y cuántas gratis: los números de las pastillas de filtro. */
 export interface FilterCounts {

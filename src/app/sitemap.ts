@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/content/site";
-import { getUpcomingEvents, getPastEvents, getUpcomingMonths, getGalleryAlbums } from "@/lib/events";
+import { getSite } from "@/lib/site";
+import { getEventIndex, getUpcomingMonths, getGalleryAlbums } from "@/lib/events";
+import { getLegalDocs } from "@/lib/legal";
+import { dayFromKey, isValidDate } from "@/lib/dates";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const abs = (p: string) => new URL(p, SITE.url).toString();
+  const site = await getSite();
+  const abs = (p: string) => new URL(p, site.url).toString();
   const now = new Date();
 
   const estaticas: MetadataRoute.Sitemap = [
@@ -16,11 +19,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs("/club"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: abs("/galeria"), lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: abs("/contacto"), lastModified: now, changeFrequency: "yearly", priority: 0.6 },
-    { url: abs("/legal/aviso-legal"), changeFrequency: "yearly", priority: 0.2 },
-    { url: abs("/legal/privacidad"), changeFrequency: "yearly", priority: 0.2 },
-    { url: abs("/legal/cookies"), changeFrequency: "yearly", priority: 0.2 },
-    { url: abs("/legal/admision"), changeFrequency: "yearly", priority: 0.3 },
   ];
+
+  // Los legales salen de la API (o del contenido local): solo los que existen, con su fecha de actualización.
+  const legales: MetadataRoute.Sitemap = (await getLegalDocs()).map((doc) => {
+    const updated = dayFromKey(doc.updated);
+    return {
+      url: abs(`/legal/${doc.slug}`),
+      ...(isValidDate(updated) && { lastModified: updated }),
+      changeFrequency: "yearly" as const,
+      priority: doc.slug === "admision" ? 0.3 : 0.2,
+    };
+  });
 
   const meses = (await getUpcomingMonths()).map((m) => ({
     url: abs(`/agenda/${m.key}`),
@@ -29,18 +39,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const proximos = (await getUpcomingEvents()).map((e) => ({
+  const noches = await getEventIndex();
+
+  const proximos = noches.filter((e) => !e.isPast).map((e) => ({
     url: abs(`/eventos/${e.slug}`),
-    lastModified: now,
+    lastModified: e.updatedAt ?? now,
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
 
   // Los pasados se listan con prioridad baja: siguen aportando enlaces internos
   // e histórico, pero no deben competir con las fechas vivas.
-  const pasados = (await getPastEvents()).map((e) => ({
+  const pasados = noches.filter((e) => e.isPast).map((e) => ({
     url: abs(`/eventos/${e.slug}`),
-    lastModified: e.endDate,
+    lastModified: e.updatedAt ?? now,
     changeFrequency: "yearly" as const,
     priority: 0.2,
   }));
@@ -52,5 +64,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.4,
   }));
 
-  return [...estaticas, ...meses, ...proximos, ...pasados, ...albumes];
+  return [...estaticas, ...legales, ...meses, ...proximos, ...pasados, ...albumes];
 }

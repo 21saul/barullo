@@ -6,6 +6,7 @@ import { Field, TextArea, Select } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { SelloMedalla } from "@/components/brand/SelloMedalla";
+import { Honeypot } from "@/components/forms/Honeypot";
 
 const ASUNTOS = [
   "Información general",
@@ -16,7 +17,8 @@ const ASUNTOS = [
   "Trabajar con nosotros",
 ];
 
-export function ContactForm() {
+/** `asuntos`: las opciones del desplegable, en orden; la primera sale elegida. */
+export function ContactForm({ asuntos = ASUNTOS }: { asuntos?: string[] }) {
   const [state, action, pending] = useActionState<FormState | null, FormData>(sendContact, null);
 
   if (state?.ok) {
@@ -40,8 +42,9 @@ export function ContactForm() {
         <Field label="Nombre" name="nombre" required autoComplete="name" error={state?.errors?.nombre} />
         <Field label="Correo" name="email" type="email" inputMode="email" spellCheck={false} autoCapitalize="off" required autoComplete="email" error={state?.errors?.email} />
       </div>
-      <Select label="Asunto" name="asunto" required defaultValue={ASUNTOS[0]} error={state?.errors?.asunto}>
-        {ASUNTOS.map((a) => (
+      <Honeypot />
+      <Select label="Asunto" name="asunto" required defaultValue={asuntos[0]} error={state?.errors?.asunto}>
+        {asuntos.map((a) => (
           <option key={a} value={a} className="bg-coal">
             {a}
           </option>

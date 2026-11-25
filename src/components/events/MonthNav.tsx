@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { parse } from "date-fns";
 import { Icon } from "@/components/ui/Icon";
-import { monthShort, monthYear } from "@/lib/dates";
+import { monthFromKey, monthShort, monthYear } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 const PILL =
@@ -38,7 +37,7 @@ export function MonthNav({
         <span className={current ? "text-dust" : "text-void/50"}>{total}</span>
       </Link>
       {months.map((m) => {
-        const d = parse(m.key, "yyyy-MM", new Date());
+        const d = monthFromKey(m.key);
         const on = current === m.key;
         return (
           <Link

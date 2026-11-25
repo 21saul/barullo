@@ -1,39 +1,40 @@
-import { SITE } from "@/content/site";
-import type { ClubEvent } from "@/content/events";
+import { placeOf } from "@/lib/agenda";
+import type { ClubEvent, FaqItem, Site } from "@/lib/types";
 
-const abs = (path: string) => new URL(path, SITE.url).toString();
+/** URL absoluta de una ruta de la web. Una URL que ya es absoluta (una imagen de la API) se queda como está. */
+const abs = (path: string, site: Pick<Site, "url">) => new URL(path, site.url).toString();
 
 /** NightClub hereda de LocalBusiness: es el tipo correcto para SEO local. */
-export function organizationJsonLd() {
+export function organizationJsonLd(site: Site) {
   return {
     "@context": "https://schema.org",
     "@type": "NightClub",
-    "@id": abs("/#club"),
-    name: SITE.name,
-    legalName: SITE.legalName,
-    url: SITE.url,
-    description: SITE.shortDescription,
-    telephone: SITE.phone,
-    email: SITE.email,
+    "@id": abs("/#club", site),
+    name: site.name,
+    legalName: site.legalName,
+    url: site.url,
+    description: site.shortDescription,
+    telephone: site.phone,
+    email: site.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: SITE.address.street,
-      postalCode: SITE.address.postalCode,
-      addressLocality: SITE.address.city,
-      addressRegion: SITE.address.region,
-      addressCountry: SITE.address.country,
+      streetAddress: site.address.street,
+      postalCode: site.address.postalCode,
+      addressLocality: site.address.city,
+      addressRegion: site.address.region,
+      addressCountry: site.address.country,
     },
-    geo: { "@type": "GeoCoordinates", latitude: SITE.geo.lat, longitude: SITE.geo.lng },
-    openingHoursSpecification: SITE.openingHours.map((h) => ({
+    geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng },
+    openingHoursSpecification: site.openingHours.map((h) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: h.days,
       opens: h.opens,
       closes: h.closes,
     })),
-    maximumAttendeeCapacity: SITE.capacity,
-    sameAs: Object.values(SITE.socials),
-    image: abs("/media/fotos/2025-09-05/01.jpg"),
-    priceRange: "€€",
+    maximumAttendeeCapacity: site.capacity,
+    sameAs: Object.values(site.socials),
+    ...(site.orgImage && { image: abs(site.orgImage.src, site) }),
+    priceRange: site.priceRange,
   };
 }
 
@@ -46,33 +47,34 @@ const STATUS_MAP = {
 } as const;
 
 /** MusicEvent: lo que hace que el evento salga en el carrusel de eventos de Google. */
-export function eventJsonLd(e: ClubEvent) {
+export function eventJsonLd(e: ClubEvent, site: Site) {
+  const place = placeOf(e, site);
   return {
     "@context": "https://schema.org",
     "@type": "MusicEvent",
-    "@id": abs(`/eventos/${e.slug}#event`),
+    "@id": abs(`/eventos/${e.slug}#event`, site),
     name: e.title,
     description: e.tagline ?? e.description[0],
     startDate: e.date.toISOString(),
     endDate: e.endDate.toISOString(),
     eventStatus: STATUS_MAP[e.status],
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: [abs(e.flyer.src)],
-    url: abs(`/eventos/${e.slug}`),
+    image: [abs(e.flyer.src, site)],
+    url: abs(`/eventos/${e.slug}`, site),
     location: {
       "@type": "MusicVenue",
-      name: SITE.name,
+      name: place.name,
       address: {
         "@type": "PostalAddress",
-        streetAddress: SITE.address.street,
-        postalCode: SITE.address.postalCode,
-        addressLocality: SITE.address.city,
-        addressRegion: SITE.address.region,
-        addressCountry: SITE.address.country,
+        ...(place.street && { streetAddress: place.street }),
+        ...(place.postalCode && { postalCode: place.postalCode }),
+        ...(place.city && { addressLocality: place.city }),
+        ...(place.region && { addressRegion: place.region }),
+        ...(place.country && { addressCountry: place.country }),
       },
     },
     performer: e.lineup.map((a) => ({ "@type": "MusicGroup", name: a.name })),
-    organizer: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    organizer: { "@type": "Organization", name: site.name, url: site.url },
     ...(e.ticketUrl && {
       offers: {
         "@type": "Offer",
@@ -88,7 +90,7 @@ export function eventJsonLd(e: ClubEvent) {
   };
 }
 
-export function breadcrumbJsonLd(trail: { name: string; href: string }[]) {
+export function breadcrumbJsonLd(trail: { name: string; href: string }[], site: Pick<Site, "url">) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -96,12 +98,12 @@ export function breadcrumbJsonLd(trail: { name: string; href: string }[]) {
       "@type": "ListItem",
       position: i + 1,
       name: t.name,
-      item: abs(t.href),
+      item: abs(t.href, site),
     })),
   };
 }
 
-export function faqJsonLd(items: { q: string; a: string }[]) {
+export function faqJsonLd(items: FaqItem[]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -114,14 +116,14 @@ export function faqJsonLd(items: { q: string; a: string }[]) {
 }
 
 /** Lista de eventos en una página de agenda: ayuda a Google a entender el conjunto. */
-export function itemListJsonLd(events: ClubEvent[]) {
+export function itemListJsonLd(events: ClubEvent[], site: Pick<Site, "url">) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
     itemListElement: events.map((e, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: abs(`/eventos/${e.slug}`),
+      url: abs(`/eventos/${e.slug}`, site),
       name: e.title,
     })),
   };

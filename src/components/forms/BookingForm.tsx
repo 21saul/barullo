@@ -6,6 +6,7 @@ import { Field, TextArea, Select } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { SelloMedalla } from "@/components/brand/SelloMedalla";
+import { Honeypot } from "@/components/forms/Honeypot";
 
 /**
  * Formulario de propuestas (noches, showcases, uso fuera de horario): cambian los
@@ -42,6 +43,7 @@ export function BookingForm({
         <Field label="Teléfono" name="telefono" type="tel" inputMode="tel" required autoComplete="tel" error={state?.errors?.telefono} />
       </div>
       <Field label="Correo" name="email" type="email" inputMode="email" spellCheck={false} autoCapitalize="off" required autoComplete="email" error={state?.errors?.email} />
+      <Honeypot />
       <div className="grid gap-5 sm:grid-cols-3">
         <Select label="Tipo" name="tipo" required defaultValue={tipos[0]} error={state?.errors?.tipo}>
           {tipos.map((t) => (

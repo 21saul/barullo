@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { format } from "date-fns";
 import { getGalleryAlbums } from "@/lib/events";
-import { longDate } from "@/lib/dates";
-import { photoSize } from "@/lib/photo-size";
+import { longDate, middotDate } from "@/lib/dates";
+import { getPage, sectionOf } from "@/lib/pages";
+import { objectPosition } from "@/lib/photo";
+import { getSite } from "@/lib/site";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
-import { SITE } from "@/content/site";
+import { instagramHandle } from "@/lib/social";
 import { GALERIA_CUADROS } from "@/content/heroes";
 import { medalForNight, medalSrc } from "@/content/medals";
 import { Section, SectionHeading } from "@/components/ui/Section";
@@ -19,31 +20,25 @@ import { PhotoWall, type WallPhoto } from "@/components/gallery/PhotoWall";
 import { StackDeck } from "@/components/fx/StackDeck";
 import { SpinOnScroll } from "@/components/fx/SpinOnScroll";
 
-export const metadata: Metadata = {
-  title: "Galería",
-  description:
-    "Fotos de las noches en Barullo, Vigo: sesiones, conciertos y aniversarios. Un álbum por noche.",
-  alternates: { canonical: "/galeria" },
-  openGraph: { title: "Galería · Barullo Vigo", url: "/galeria" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getPage("galeria");
+  return {
+    title: seo.title ?? "Galería",
+    description:
+      seo.description ?? "Fotos de las noches en Barullo, Vigo: sesiones, conciertos y aniversarios. Un álbum por noche.",
+    alternates: { canonical: "/galeria" },
+    openGraph: {
+      title: seo.ogTitle ?? "Galería · Barullo Vigo",
+      url: "/galeria",
+      ...(seo.ogDescription && { description: seo.ogDescription }),
+      ...(seo.ogImage && {
+        images: [{ url: seo.ogImage.src, width: seo.ogImage.width, height: seo.ogImage.height, alt: seo.ogImage.alt }],
+      }),
+    },
+  };
+}
 
 export const revalidate = 3600;
-
-/**
- * Portada de cada noche en el índice: la que mejor la cuenta (cabina o neón de
- * Barullo) entre las mejor puntuadas por nitidez, exposición y color. Vertical
- * si la hay, que en el móvil llena la carta. `pos` encuadra a la persona en los
- * recortes 4:5 y 16:11. Si una noche nueva no está aquí, sale su primera foto.
- * Bajo `lg` el título va encima de la foto: la portada se amplía un 20 % desde arriba para que la marca de
- * agua (abajo, centrada) quede fuera y no se lea «barullo» dos veces.
- */
-const COVERS: Record<string, { src: string; pos?: string }> = {
-  "barullo-07-11-2025": { src: "/media/fotos/2025-11-07/01.jpg", pos: "50% 40%" },
-  "barullo-10-10-2025": { src: "/media/fotos/2025-10-10/17.jpg", pos: "52% 50%" },
-  "barullo-05-09-2025": { src: "/media/fotos/2025-09-05/03.jpg", pos: "60% 50%" },
-  "barullo-25-07-2025": { src: "/media/fotos/2025-07-25/02.jpg", pos: "50% 50%" },
-  "barullo-18-07-2025": { src: "/media/fotos/2025-07-18/19.jpg", pos: "50% 35%" },
-};
 
 const photosLabel = (n: number) => `${n} ${n === 1 ? "foto" : "fotos"}`;
 
@@ -51,6 +46,11 @@ export default async function GaleriaPage() {
   // «Los cuadros» (render del riad) sustituye al muro de fotos cuando to_web.py deja sus ficheros (GALERIA_CUADROS.ready).
   const cuadros = GALERIA_CUADROS.ready;
   const albums = await getGalleryAlbums();
+  const [site, page] = await Promise.all([getSite(), getPage("galeria")]);
+  const indice = sectionOf(page, "indice-de-noches");
+  const todas = sectionOf(page, "todas-las-fotos");
+  const sales = sectionOf(page, "sales-en-alguna");
+  const instagram = site.socials.instagram;
   const latest = albums[0];
   const total = albums.reduce((n, a) => n + a.photos.length, 0);
   // Para el muro del héroe: las fotos de todas las noches, intercaladas para
@@ -60,21 +60,20 @@ export default async function GaleriaPage() {
     albums.map((a) => a.photos[i]).filter((p): p is string => Boolean(p)),
   ).flat();
   // Todas las fotos, de la noche más reciente a la más antigua.
-  const wall: WallPhoto[] = albums.flatMap(({ event, photos }) =>
-    photos.map((src, i) => {
-      const s = photoSize(src);
+  const wall: WallPhoto[] = albums.flatMap(({ event, images }) =>
+    images.map(({ src, width, height }, i) => {
       return {
         src,
-        w: s.w,
-        h: s.h,
+        w: width,
+        h: height,
         alt: `Foto ${i + 1} de ${event.title} en Barullo`,
         zoom: `Ampliar foto ${i + 1} de ${event.title}`,
         night: event.slug,
-        tag: format(event.date, "dd·MM"),
+        tag: middotDate(event.date),
       };
     }),
   );
-  const igHandle = `@${SITE.socials.instagram.split("/").pop()}`;
+  const igHandle = instagramHandle(instagram) ?? "@barulloclub";
 
   return (
     <>
@@ -82,7 +81,7 @@ export default async function GaleriaPage() {
         data={breadcrumbJsonLd([
           { name: "Inicio", href: "/" },
           { name: "Galería", href: "/galeria" },
-        ])}
+        ], site)}
       />
 
       <PageHero
@@ -90,8 +89,8 @@ export default async function GaleriaPage() {
         compact={cuadros}
         alt={cuadros ? GALERIA_CUADROS.alt : undefined}
         eyebrow={`${total} fotos · ${albums.length} noches`}
-        title="Galería"
-        lead={<p>Busca tu noche y encuéntrate. Las fotos salen el lunes después de cada fiesta.</p>}
+        title={page.hero.title ?? "Galería"}
+        lead={<p>{page.hero.lead ?? "Busca tu noche y encuéntrate. Las fotos salen el lunes después de cada fiesta."}</p>}
       >
         {latest && (
           <HeroLink href={`/galeria/${latest.event.slug}`} primary>
@@ -109,14 +108,19 @@ export default async function GaleriaPage() {
         <>
           {/* Índice: una carta por noche, que se apilan al bajar. */}
           <Section id="albumes" className="scroll-mt-20 pt-10 md:pt-16">
-            <SectionHeading title="Índice de noches" description="Cada noche tiene su álbum. Baja y elige la tuya." />
+            <SectionHeading
+              eyebrow={indice.eyebrow ?? undefined}
+              title={indice.title ?? "Índice de noches"}
+              description={indice.text ?? "Cada noche tiene su álbum. Baja y elige la tuya."}
+            />
             <StackDeck className="space-y-5">
-              {albums.map(({ event, photos }, i) => {
-                const cover = COVERS[event.slug] ?? { src: photos[0] };
+              {albums.map(({ event, photos, cover }, i) => {
                 return (
                   <article key={event.slug} data-card="" className="sticky" style={{ top: `calc(5.25rem + ${i * 0.75}rem)` }}>
                     {/* Móvil: la portada vertical llena la carta y el texto va encima. Escritorio: portada a la
-                        izquierda y, a la derecha, fecha, título, sala y una tira con más fotos de la noche. */}
+                        izquierda y, a la derecha, fecha, título, sala y una tira con más fotos de la noche.
+                        Bajo `lg` la portada se amplía un 20 % desde arriba para que la marca de agua (abajo,
+                        centrada) quede fuera y no se lea «barullo» dos veces. */}
                     <Link
                       href={`/galeria/${event.slug}`}
                       className="group relative block overflow-hidden rounded-lg bg-coal ring-1 ring-rule lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
@@ -128,7 +132,7 @@ export default async function GaleriaPage() {
                           fill
                           sizes="(min-width: 1024px) 34vw, (min-width: 640px) 92vw, 100vw"
                           className="origin-top object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] max-lg:scale-[1.2] group-hover:scale-[1.03] max-lg:group-hover:scale-[1.23]"
-                          style={cover.pos ? { objectPosition: cover.pos } : undefined}
+                          style={{ objectPosition: objectPosition(cover) }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-void/90 via-void/15 to-transparent lg:hidden" />
                         <span className="data absolute left-4 top-4 rounded-pill bg-void/75 px-3 py-1.5 text-xs text-milk backdrop-blur sm:left-6 sm:top-6">
@@ -179,13 +183,13 @@ export default async function GaleriaPage() {
           {/* Todas las fotos: muro con filtro por noche y visor a pantalla completa. */}
           <Section id="fotos" className="scroll-mt-20">
             <SectionHeading
-              eyebrow="Encuéntrate"
-              title="Todas las fotos"
-              description="Toca una foto para verla en grande, pasar con el dedo y guardarla."
+              eyebrow={todas.eyebrow ?? "Encuéntrate"}
+              title={todas.title ?? "Todas las fotos"}
+              description={todas.text ?? "Toca una foto para verla en grande, pasar con el dedo y guardarla."}
             />
             <PhotoWall
               photos={wall}
-              nights={albums.map(({ event, photos }) => ({ slug: event.slug, label: `${format(event.date, "dd·MM")} · ${photos.length}` }))}
+              nights={albums.map(({ event, photos }) => ({ slug: event.slug, label: `${middotDate(event.date)} · ${photos.length}` }))}
               allLabel={`Todas · ${total}`}
               moreLabel="Ver más"
               filterLabel="Filtrar por noche"
@@ -199,20 +203,22 @@ export default async function GaleriaPage() {
                 <Image src={medalSrc("negro-rubi-plata")} alt="" width={768} height={768} sizes="8rem" className="drop-shadow-[0_14px_24px_rgb(0_0_0/0.55)]" />
               </SpinOnScroll>
               <div>
-                <h2 className="wide text-[clamp(2.4rem,10vw,4rem)] uppercase leading-none text-milk">¿Sales en alguna?</h2>
+                <h2 className="wide text-[clamp(2.4rem,10vw,4rem)] uppercase leading-none text-milk">{sales.title ?? "¿Sales en alguna?"}</h2>
                 <p className="mt-2 text-lg font-semibold text-ash">
-                  Guárdala y etiquétanos en Instagram. Las fotos de cada noche salen el lunes siguiente.
+                  {sales.text ?? "Guárdala y etiquétanos en Instagram. Las fotos de cada noche salen el lunes siguiente."}
                 </p>
               </div>
-              <a
-                href={SITE.socials.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-edge px-6 text-base font-black text-milk transition-colors duration-150 hover:border-acid hover:text-acid"
-              >
-                {igHandle}
-                <Icon name="ArrowUpRight" size={18} />
-              </a>
+              {instagram && (
+                <a
+                  href={instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-edge px-6 text-base font-black text-milk transition-colors duration-150 hover:border-acid hover:text-acid"
+                >
+                  {igHandle}
+                  <Icon name="ArrowUpRight" size={18} />
+                </a>
+              )}
             </div>
           </Section>
         </>

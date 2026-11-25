@@ -3,20 +3,28 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV, SITE } from "@/content/site";
+import type { NavLink } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
-import { BrandIcon } from "@/components/ui/BrandIcon";
+import { BrandIcon, type BrandName } from "@/components/ui/BrandIcon";
 import { Wordmark } from "./Wordmark";
 import { cn } from "@/lib/utils";
 
-const SOCIALS = [
-  { href: SITE.socials.instagram, label: "Instagram", icon: "Instagram" },
-  { href: SITE.socials.tiktok, label: "TikTok", icon: "TikTok" },
-  { href: SITE.socials.soundcloud, label: "SoundCloud", icon: "SoundCloud" },
-  { href: SITE.socials.spotify, label: "Spotify", icon: "Spotify" },
-] as const;
+/** Una red del menú móvil, ya resuelta: solo llegan las activas, en su orden. */
+export interface HeaderSocial {
+  href: string;
+  label: string;
+  icon: BrandName;
+}
 
-export function Header() {
+export interface HeaderProps {
+  /** El menú principal (menú `header` del sitio). */
+  nav: NavLink[];
+  socials: HeaderSocial[];
+  /** La frase de horario y edad bajo el botón de entradas del menú móvil. */
+  menuNote: string;
+}
+
+export function Header({ nav, socials, menuNote }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -63,7 +71,7 @@ export function Header() {
           <Wordmark size={34} className="shrink-0" />
 
           <nav className="mx-auto hidden items-center gap-1 lg:flex" aria-label="Principal">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -111,7 +119,7 @@ export function Header() {
         className="min-h-screen-safe pt-safe overscroll-lock fixed inset-0 z-30 flex flex-col justify-between overflow-y-auto bg-void px-4 pb-10 lg:hidden"
       >
         <nav className="mt-24 flex flex-col gap-1" aria-label="Principal móvil">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -151,10 +159,10 @@ export function Header() {
             </span>
           </Link>
           <p className="text-sm font-semibold leading-relaxed text-ash">
-            Jueves a sábado, de 23:59 al cierre. Solo mayores de {SITE.minAge}.
+            {menuNote}
           </p>
           <ul className="flex gap-2">
-            {SOCIALS.map((s) => (
+            {socials.map((s) => (
               <li key={s.label}>
                 <a
                   href={s.href}

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ClubEvent } from "@/content/events";
 import { ramaOf } from "@/content/ramas";
-import { shortDate, time, isToday } from "@/lib/dates";
+import { dayOfMonth, shortDate, time, isToday } from "@/lib/dates";
 import { RamaTag, StatusBadge } from "./StatusBadge";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +42,7 @@ export function EventTicket({ event, priority = false }: { event: ClubEvent; pri
           <p className={cn("text-[11px] font-extrabold uppercase", today ? "text-acid" : "text-ash")}>
             {today ? "Hoy" : shortDate(event.date).split(" ")[0]}
           </p>
-          <p className="wide text-3xl leading-none text-milk">{event.date.getDate()}</p>
+          <p className="wide text-3xl leading-none text-milk">{dayOfMonth(event.date)}</p>
         </div>
       </div>
 

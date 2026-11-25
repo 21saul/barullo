@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { SITE } from "@/content/site";
+import { getSite } from "@/lib/site";
 import { getEventBySlug, getAllEventSlugs, getUpcomingEvents } from "@/lib/events";
 import { longDate, time } from "@/lib/dates";
 import { eventJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
@@ -30,10 +30,11 @@ export async function generateMetadata({
   const event = await getEventBySlug(slug);
   if (!event) return {};
 
+  const site = await getSite();
   const lineup = event.lineup.map((a) => a.name).join(", ");
   const description =
     event.tagline ??
-    `${lineup} en Barullo, ${SITE.city}. ${longDate(event.date)}, ${event.room}.`;
+    `${lineup} en Barullo, ${site.city}. ${longDate(event.date)}, ${event.room}.`;
 
   return {
     title: event.title,
@@ -63,6 +64,7 @@ export default async function EventoPage({ params }: PageProps<"/eventos/[slug]"
   // ISR por delante. No es un render de cliente que pueda quedarse obsoleto.
   // eslint-disable-next-line react-hooks/purity
   const isPast = event.endDate.getTime() < Date.now();
+  const site = await getSite();
   const upcoming = (await getUpcomingEvents(7)).filter((e) => e.slug !== slug).slice(0, 6);
 
   const rama = ramaOf(event);
@@ -76,13 +78,13 @@ export default async function EventoPage({ params }: PageProps<"/eventos/[slug]"
 
   return (
     <>
-      <JsonLd data={eventJsonLd(event)} />
+      <JsonLd data={eventJsonLd(event, site)} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Inicio", href: "/" },
           { name: "Agenda", href: "/agenda" },
           { name: event.title, href: `/eventos/${slug}` },
-        ])}
+        ], site)}
       />
 
       {/* Plantilla de noche. Arriba, el cartel desenfocado a sangre hace de
@@ -216,10 +218,10 @@ export default async function EventoPage({ params }: PageProps<"/eventos/[slug]"
       </Section>
 
       {/* Fotos sólo cuando la noche ya pasó. */}
-      {isPast && event.gallery && event.gallery.length > 0 && (
+      {isPast && event.photos && event.photos.length > 0 && (
         <Section>
           <SectionHeading title="Así se vio" action={{ href: `/galeria/${event.slug}`, label: "Álbum" }} />
-          <PhotoGrid photos={event.gallery} title={event.title} />
+          <PhotoGrid photos={event.photos} title={event.title} />
         </Section>
       )}
 

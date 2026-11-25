@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { format } from "date-fns";
 import { notFound } from "next/navigation";
 import { getGalleryAlbums } from "@/lib/events";
-import { longDate } from "@/lib/dates";
+import { getSite } from "@/lib/site";
+import { longDate, middotDateYear } from "@/lib/dates";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { LiveMosaic } from "@/components/gallery/LiveMosaic";
-import { photoSize } from "@/lib/photo-size";
 import { Icon } from "@/components/ui/Icon";
 import Image from "next/image";
 import { medalForNight } from "@/content/medals";
@@ -37,7 +36,8 @@ export default async function AlbumPage({ params }: PageProps<"/galeria/[slug]">
   const albums = await getGalleryAlbums();
   const i = albums.findIndex((a) => a.event.slug === slug);
   if (i < 0) notFound();
-  const { event, photos } = albums[i];
+  const { event, photos, images } = albums[i];
+  const site = await getSite();
   // La lista va de la más reciente a la más antigua: al final, la anterior
   // (o vuelta a la más reciente desde la última).
   const older = albums[i + 1];
@@ -50,7 +50,7 @@ export default async function AlbumPage({ params }: PageProps<"/galeria/[slug]">
           { name: "Inicio", href: "/" },
           { name: "Galería", href: "/galeria" },
           { name: event.title, href: `/galeria/${slug}` },
-        ])}
+        ], site)}
       />
       <Section className="pt-6">
         <Breadcrumbs
@@ -94,7 +94,12 @@ export default async function AlbumPage({ params }: PageProps<"/galeria/[slug]">
           </div>
         </header>
 
-        <LiveMosaic photos={photos.map((src) => ({ src, ...photoSize(src) }))} title={event.title} slug={event.slug} />
+        <LiveMosaic
+          photos={images.map(({ src, width, height }) => ({ src, w: width, h: height }))}
+          title={event.title}
+          slug={event.slug}
+          instagram={site.socials.instagram}
+        />
 
         {/* La noche de al lado, con el mismo estilo de línea que el índice. */}
         {next && (
@@ -106,7 +111,7 @@ export default async function AlbumPage({ params }: PageProps<"/galeria/[slug]">
               href={`/galeria/${next.event.slug}`}
               className="group grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3 py-5 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:gap-6"
             >
-              <span className="data text-xs text-dust sm:text-sm">{format(next.event.date, "dd·MM·yy")}</span>
+              <span className="data text-xs text-dust sm:text-sm">{middotDateYear(next.event.date)}</span>
               <ViewTransition name={`night-${next.event.slug}`} share="morph" default="none">
                 <span className="caps block text-[clamp(1.5rem,7.5vw,4rem)] leading-[0.95] text-milk transition-colors group-hover:text-acid">
                   {next.event.title}

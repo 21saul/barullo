@@ -4,7 +4,7 @@ import type { ClubEvent } from "@/content/events";
 import { ramaOf } from "@/content/ramas";
 import { Icon } from "@/components/ui/Icon";
 import { isFree, isThisWeekend, lineupLine, priceLabel } from "@/lib/agenda";
-import { monthKey, monthShort, monthYear, time, weekdayShort, isToday } from "@/lib/dates";
+import { dayOfMonth, monthKey, monthShort, monthYear, time, weekdayShort, isToday } from "@/lib/dates";
 import { MonthRuler } from "./MonthRuler";
 import { StatusBadge } from "./StatusBadge";
 import { cn } from "@/lib/utils";
@@ -55,7 +55,7 @@ export function EventRow({ event, priority = false }: { event: ClubEvent; priori
         <span className={cn("text-[11px] font-extrabold uppercase leading-none tracking-wide", today ? "text-void" : "text-ash")}>
           {today ? "Hoy" : weekdayShort(event.date)}
         </span>
-        <span className="wide text-[2.625rem] leading-[0.9]">{event.date.getDate()}</span>
+        <span className="wide text-[2.625rem] leading-[0.9]">{dayOfMonth(event.date)}</span>
         <span className={cn("text-[11px] font-extrabold uppercase leading-none tracking-wide", today ? "text-void" : "text-dust")}>
           {monthShort(event.date)}
         </span>
@@ -80,7 +80,7 @@ export function EventRow({ event, priority = false }: { event: ClubEvent; priori
           <span className={cn("text-[10px] font-extrabold uppercase leading-none", today ? "text-void" : "text-ash")}>
             {today ? "Hoy" : weekdayShort(event.date)}
           </span>
-          <span className="wide text-[1.875rem] leading-[0.95]">{event.date.getDate()}</span>
+          <span className="wide text-[1.875rem] leading-[0.95]">{dayOfMonth(event.date)}</span>
         </span>
       </div>
 
