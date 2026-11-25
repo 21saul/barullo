@@ -32,3 +32,18 @@ En Git Bash, anteponer `MSYS_NO_PATHCONV=1` para que las rutas que empiezan por 
 
 Los resultados se guardan fuera del repo, en `C:/Users/Veintiuno/barullo-render/web/` (y los viajes en
 `…/riad/grabaciones/`). Los números del 05-11-2026 están en `docs/fluidez.md`.
+
+## Comprobar que un cambio de cañerías no cambia lo que se ve
+
+Cuando se toca de dónde salen los datos (la capa de `src/lib/`, la conexión con la API) y la web tiene que verse igual:
+
+1. Antes del cambio: `next build`, `next start -p 3111` y `node tools/web/foto-rutas.mjs http://127.0.0.1:3111 <carpeta>/antes`.
+   Guarda, de cada ruta del sitemap (más 404, redirecciones, `.ics`, `robots.txt`), el texto visible, los metadatos, el
+   JSON-LD, las imágenes con su encuadre, los enlaces y los campos de formulario.
+2. Después del cambio, lo mismo en `<carpeta>/despues`.
+3. `node tools/web/comparar-fotos.mjs <carpeta>/antes <carpeta>/despues`: lista las diferencias ruta a ruta. Ignora lo
+   que cambia en cada compilación (sellos de tiempo, identificadores de acciones de servidor) e iguala las imágenes de
+   la API (`/uploads/…`) con las locales (`/media/…`).
+
+Así se validó la conexión de la web con la API (`docs/web-api.md`): 49 de 49 rutas idénticas con el contenido local.
+Para las dos fuentes: sin `BARULLO_API_URL` (o vacía en la orden) se compila con el contenido local; con ella, contra la API.
