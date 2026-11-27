@@ -11,9 +11,10 @@ export type Config = {
   isProduction: boolean;
   host: string;
   port: number;
-  dataDir: string; // absolutas las cuatro
+  dataDir: string; // absolutas las cinco
   uploadsDir: string; // <dataDir>/uploads
   originalsDir: string; // <dataDir>/originals
+  thumbsDir: string; // <dataDir>/thumbs: miniaturas de uploads/, se rehacen solas si faltan
   tmpDir: string; // <dataDir>/tmp
   databaseUrl: string;
   publicBaseUrl: string; // sin barra final
@@ -289,6 +290,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDir,
     uploadsDir: path.join(dataDir, "uploads"),
     originalsDir: path.join(dataDir, "originals"),
+    thumbsDir: path.join(dataDir, "thumbs"),
     tmpDir: path.join(dataDir, "tmp"),
     databaseUrl,
     // Sin PUBLIC_BASE_URL, la del propio servicio. Con PORT=0 el puerto no se sabe hasta escuchar: el de siempre.

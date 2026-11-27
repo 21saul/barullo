@@ -46,11 +46,11 @@ try {
 }
 
 if (args.includes("--files")) {
-  for (const dir of [config.uploadsDir, config.originalsDir]) {
+  for (const dir of [config.uploadsDir, config.originalsDir, config.thumbsDir]) {
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
   }
-  process.stdout.write("Vaciadas uploads/ y originals/.\n");
+  process.stdout.write("Vaciadas uploads/, originals/ y thumbs/.\n");
 }
 
 try {

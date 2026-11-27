@@ -205,7 +205,7 @@ caracteres (letras sin acento, números, punto, guion o guion bajo), sin «@», 
 | Noches | `GET /events?scope=upcoming\|past&limit=`, `?month=AAAA-MM`, `/events/months`, `/events/slugs`, `/events/:slug` | `/admin/events` (listar, crear, leer, modificar, borrar), `…/:id/publish`, `…/:id/unpublish` |
 | Álbumes | `GET /albums?limit=`, `/albums/:slug` | `PUT /admin/events/:id/photos` |
 | Artistas y salas | `GET /artists?resident=1`, `/artists/:slug` | `/admin/artists`, `/admin/venues` |
-| Imágenes | `/uploads/…` (los ficheros), `GET /media/credits` | `/admin/media` (subir, listar, leer con sus usos, modificar texto alternativo, foco y créditos, borrar) |
+| Imágenes | `/uploads/…` (los ficheros), `/thumbs/…` (sus miniaturas), `GET /media/credits` | `/admin/media` (subir, listar, leer con sus usos, modificar texto alternativo, foco y créditos, borrar) |
 | Sitio | `GET /site` (con la forma de `SITE`, redes, horario agrupado y menús) | `/admin/site` (`GET`, `PUT`, `PATCH`), `/admin/site/socials`, `/admin/site/hours`, `/admin/nav` |
 | Páginas | `GET /pages/:key` | `/admin/pages`, `…/:key`, `…/:key/blocks/:group` |
 | FAQ | `GET /faq?group=` | `/admin/faq`, `/admin/faq/:group` |
@@ -243,7 +243,7 @@ Reglas que conviene saber:
 | `npm run db:migrate -- --name <nombre>` | Crea y aplica una migración a partir del esquema (desarrollo). No genera el cliente |
 | `npm run db:generate` | Genera el cliente de Prisma en `src/generated/prisma` |
 | `npm run db:seed` | Carga inicial. Se niega si ya hay contenido. `-- --force` lo vacía y lo vuelve a cargar; `-- --demo` añade 13 noches próximas de demostración; `-- --remove-demo` las quita |
-| `npm run db:reset -- --yes` | Borra la base y la crea vacía. `--files` vacía también `uploads/` y `originals/`; `--seed` siembra después. No funciona con `NODE_ENV=production` |
+| `npm run db:reset -- --yes` | Borra la base y la crea vacía. `--files` vacía también `uploads/`, `originals/` y `thumbs/`; `--seed` siembra después. No funciona con `NODE_ENV=production` |
 | `npm run data:export` · `npm run data:import -- --file <fichero>` | Volcado y restauración de todas las tablas en JSON |
 | `npm run user -- <orden>` | Usuarios: `create`, `list`, `deactivate`, `activate`, `password` |
 | `npm run verify:content` | Comprueba que el contenido transcrito de la web coincide con su origen |
@@ -275,6 +275,7 @@ Todo vive en `data/` (no se versiona):
 | `data/barullo.db` | La base SQLite |
 | `data/uploads/` | Las copias públicas de las imágenes: es lo único que se sirve, en `/uploads/` |
 | `data/originals/` | Los originales tal como se subieron. No se sirven por ninguna URL |
+| `data/thumbs/` | Miniaturas de `uploads/` (480 px, WebP), que se sirven en `/thumbs/`. Se hacen solas la primera vez que se piden: se puede borrar la carpeta entera |
 | `data/tmp/` | Temporales de las subidas |
 
 - **Copia de seguridad**: la carpeta `data/` entera, con el servicio parado (o, en caliente, `npm run data:export`
@@ -320,6 +321,9 @@ El código de las rutas y de la capa de datos no cambia.
   resultado, pero pueden añadir alguno.
 - **Imágenes.** Las fotos salen siempre en JPEG con marca de agua (una con transparencia queda con fondo negro);
   HEIC, GIF, SVG y animaciones se rechazan.
+- **Miniaturas.** `/thumbs/<clave>` es la misma imagen que `/uploads/<clave>` reducida a 480 px de lado largo y en
+  WebP. Hay un solo tamaño y la respuesta de la API no trae su dirección: se compone cambiando `/uploads/` por
+  `/thumbs/` en `src`. Las usa el panel en sus rejillas.
 - **`npm audit`** da 3 avisos altos del paquete `effect`, que entra con la CLI de Prisma 7. No interviene en las
   peticiones del servicio y solo se quita cambiando de versión de Prisma.
 - **Datos de relleno.** La dirección, el teléfono y las redes que vienen de `SITE` son de relleno, y el CIF y los

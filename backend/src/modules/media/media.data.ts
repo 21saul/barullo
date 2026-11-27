@@ -21,6 +21,7 @@ import type {
 } from "./media.schemas.ts";
 import type { ProcessedImage } from "./processing.ts";
 import { newStorageKey, originalKeyFor, removeIfExists, writeAtomic } from "./storage.ts";
+import { removeThumb } from "./thumbs.ts";
 
 export const MISSING_MEDIA = "Esa imagen no existe.";
 export const MISSING_EVENT = "Esa noche no existe.";
@@ -272,12 +273,14 @@ async function deleteMediaRow(ctx: Ctx, id: number): Promise<DeletedMedia> {
 }
 
 /**
- * Borra una imagen libre: la fila y **después** sus dos ficheros. Un fichero que ya no estaba no es un error.
- * Devuelve si tenía licencia: entonces cambian los créditos públicos.
+ * Borra una imagen libre: la fila y **después** sus ficheros (la copia pública, su miniatura si se llegó a hacer y el
+ * original). Un fichero que ya no estaba no es un error. Devuelve si tenía licencia: entonces cambian los créditos
+ * públicos.
  */
 export async function deleteMedia(ctx: Ctx, id: number): Promise<{ hadLicense: boolean }> {
   const removed = await deleteMediaRow(ctx, id);
   await removeIfExists(ctx.config.uploadsDir, removed.storageKey);
+  await removeThumb(ctx.config, removed.storageKey);
   if (removed.originalKey !== null) await removeIfExists(ctx.config.originalsDir, removed.originalKey);
   return { hadLicense: removed.hadLicense };
 }

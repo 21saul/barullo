@@ -155,7 +155,9 @@ async function setUp(app: FastifyInstance, config: Config, db: Db, options: Buil
   registerJsonParser(app);
 
   await Promise.all(
-    [config.uploadsDir, config.originalsDir, config.tmpDir].map((dir) => fs.mkdir(dir, { recursive: true })),
+    [config.uploadsDir, config.originalsDir, config.thumbsDir, config.tmpDir].map((dir) =>
+      fs.mkdir(dir, { recursive: true }),
+    ),
   );
 
   app.decorate("config", config);

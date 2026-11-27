@@ -1,4 +1,4 @@
-// Subida, tratamiento, marca de agua, ficheros y fotos de álbum. Pone sus propios prefijos. Los complementos que solo
+// Subida, tratamiento, marca de agua, ficheros, miniaturas y fotos de álbum. Pone sus propios prefijos. Los complementos que solo
 // necesita este módulo (@fastify/multipart y @fastify/static) se registran aquí dentro, no en app.ts.
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -6,11 +6,13 @@ import multipart from "@fastify/multipart";
 import fastifyStatic from "@fastify/static";
 import type { FastifyPluginAsync, FastifyReply } from "fastify";
 import type { Config } from "../../config.ts";
+import { errors } from "../../lib/errors.ts";
 import { ADMIN_PREFIX, API_PREFIX } from "../../lib/http.ts";
 import { BACKEND_ROOT } from "../../paths.ts";
 import { albumAdminRoutes } from "./album.routes.ts";
 import { creditsPublicRoutes } from "./credits.routes.ts";
 import { mediaAdminRoutes } from "./media.routes.ts";
+import { ensureThumb, THUMB_MIME } from "./thumbs.ts";
 import { assertWordmark } from "./watermark.ts";
 
 const WORDMARK_FILE = path.join(BACKEND_ROOT, "assets", "wordmark-kufi.svg");
@@ -56,6 +58,14 @@ export const mediaModule: FastifyPluginAsync = async (app) => {
     dotfiles: "ignore",
     cacheControl: false,
     setHeaders: setPublicImageHeaders,
+  });
+
+  // La misma imagen que /uploads/<clave>, reducida y en WebP. Se hace la primera vez que se pide (thumbs.ts).
+  app.get<{ Params: { "*": string } }>("/thumbs/*", { schema: { hide: true } }, async (request, reply) => {
+    const file = await ensureThumb(app.config, request.params["*"]);
+    if (file === null) throw errors.notFound();
+    setPublicImageHeaders(reply);
+    return reply.type(THUMB_MIME).send(await fs.readFile(file));
   });
 
   await app.register(creditsPublicRoutes, { prefix: API_PREFIX });

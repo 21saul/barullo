@@ -32,6 +32,7 @@ describe("loadConfig", () => {
       dataDir,
       uploadsDir: path.join(dataDir, "uploads"),
       originalsDir: path.join(dataDir, "originals"),
+      thumbsDir: path.join(dataDir, "thumbs"),
       tmpDir: path.join(dataDir, "tmp"),
       databaseUrl: `file:${forwardSlashes(path.join(dataDir, "barullo.db"))}`,
       publicBaseUrl: "http://localhost:4000",
