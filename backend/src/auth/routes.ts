@@ -7,15 +7,17 @@ import { ROLES } from "../domain/lists.ts";
 import { ctxOf } from "../lib/context.ts";
 import { errors } from "../lib/errors.ts";
 import { errorResponses } from "../lib/http.ts";
-import { zEmail } from "../lib/text.ts";
+import { zEmail, zUsername } from "../lib/text.ts";
 import type { AttemptLimiter } from "./attempts.ts";
 import { currentSessionId, currentUser, sessionExpiresAt } from "./guards.ts";
 import { hashPassword, MAX_PASSWORD_LENGTH, needsRehash, verifyPassword, zPassword } from "./passwords.ts";
 import { deleteSession, startSession } from "./sessions.data.ts";
-import { findUserByEmail, setUserPassword, toSessionUser } from "./users.data.ts";
+import { findUserByEmail, findUserByUsername, setUserPassword, toSessionUser } from "./users.data.ts";
 
 const TAG = "Admin · Acceso";
-const LOGIN_FAILED = "Correo o contraseña incorrectos.";
+const LOGIN_FAILED = "Usuario o contraseña incorrectos.";
+const BAD_EMAIL = "Escribe un correo válido.";
+const ONLY_ONE = "Manda el correo o el nombre de usuario, no los dos.";
 
 /** Una contraseña que se comprueba (no una nueva): basta con que tenga de 1 a 200 caracteres. */
 function zGivenPassword() {
@@ -25,10 +27,23 @@ function zGivenPassword() {
     .max(MAX_PASSWORD_LENGTH, `Como mucho ${MAX_PASSWORD_LENGTH} caracteres.`);
 }
 
-const loginBody = z.strictObject({
-  email: zEmail("Escribe un correo válido."),
-  password: zGivenPassword(),
-});
+/** Se entra con el correo o con el nombre de usuario (quien lo tenga): uno de los dos, nunca los dos. */
+const loginBody = z
+  .strictObject({
+    email: zEmail(BAD_EMAIL).optional().describe("El correo. Obligatorio si no llega `username`"),
+    username: zUsername("Escribe tu nombre de usuario.")
+      .optional()
+      .describe("El nombre de usuario, para quien lo tenga. En lugar de `email`"),
+    password: zGivenPassword(),
+  })
+  .superRefine((body, ctx) => {
+    if (body.email === undefined && body.username === undefined) {
+      ctx.addIssue({ code: "custom", path: ["email"], message: BAD_EMAIL });
+    }
+    if (body.email !== undefined && body.username !== undefined) {
+      ctx.addIssue({ code: "custom", path: ["username"], message: ONLY_ONE });
+    }
+  });
 
 const passwordBody = z.strictObject({
   currentPassword: zGivenPassword(),
@@ -70,7 +85,7 @@ function getDummyHash(): Promise<string> {
 }
 
 /**
- * `limiter`: fallos de inicio de sesión por correo normalizado. `passwordLimiter`: contraseñas actuales incorrectas en
+ * `limiter`: fallos de inicio de sesión por correo (o nombre de usuario) normalizado. `passwordLimiter`: contraseñas actuales incorrectas en
  * el cambio de contraseña, por usuario (su id como texto).
  */
 export const authRoutes: FastifyPluginAsyncZod<{ limiter: AttemptLimiter; passwordLimiter: AttemptLimiter }> = async (
@@ -85,24 +100,31 @@ export const authRoutes: FastifyPluginAsyncZod<{ limiter: AttemptLimiter; passwo
       config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       schema: {
         tags: [TAG],
-        summary: "Inicia sesión con correo y contraseña",
+        summary: "Inicia sesión con correo (o nombre de usuario) y contraseña",
         description:
-          "Devuelve un token de sesión y su caducidad. Si el correo no existe, la contraseña no coincide o el usuario " +
-          "está desactivado, la respuesta es la misma: 401. Límites: 10 intentos por minuto desde una misma IP y 8 " +
-          "fallos en 15 minutos para un mismo correo desde una misma IP (después, esa IP recibe 429 para ese correo " +
-          "hasta que pase la ventana; desde otra IP se sigue pudiendo entrar).",
+          "Devuelve un token de sesión y su caducidad. Se entra con `email` o, quien lo tenga, con `username`: uno " +
+          "de los dos. Si no existe, la contraseña no coincide o el usuario está desactivado, la respuesta es la " +
+          "misma: 401. Límites: 10 intentos por minuto desde una misma IP y 8 fallos en 15 minutos para un mismo " +
+          "correo o nombre de usuario desde una misma IP (después, esa IP recibe 429 para él hasta que pase la " +
+          "ventana; desde otra IP se sigue pudiendo entrar).",
         body: loginBody,
         response: { 200: loginResponse, ...errorResponses(400, 401, 429) },
       },
     },
     async (request) => {
       const ctx = ctxOf(app);
-      const { email, password } = request.body;
-      // Por correo y por IP: quien sabe el correo de alguien no puede dejarlo fuera desde otra IP.
-      const attemptsKey = `${email} ${request.ip}`;
+      const { email, username, password } = request.body;
+      // Por correo (o nombre de usuario) y por IP: quien sabe el de alguien no puede dejarlo fuera desde otra IP.
+      // Un nombre de usuario no lleva «@»: nunca coincide con un correo.
+      const attemptsKey = `${email ?? username ?? ""} ${request.ip}`;
       if (limiter.isBlocked(attemptsKey, ctx.now)) throw errors.rateLimited();
 
-      const row = await findUserByEmail(ctx.db, email);
+      const row =
+        email !== undefined
+          ? await findUserByEmail(ctx.db, email)
+          : username !== undefined
+            ? await findUserByUsername(ctx.db, username)
+            : null;
       const matches = await verifyPassword(password, row === null ? await getDummyHash() : row.passwordHash);
       const user = row !== null && matches && row.isActive ? toSessionUser(row) : null;
       if (row === null || user === null) {

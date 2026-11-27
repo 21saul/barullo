@@ -38,15 +38,16 @@ npm run dev                 # http://127.0.0.1:4000 · documentación en http://
 ```
 
 La siembra crea además el primer usuario si en `.env` hay `ADMIN_EMAIL` y `ADMIN_PASSWORD` y todavía no existe
-ninguno.
+ninguno. Con `ADMIN_USERNAME`, ese usuario puede entrar también con un nombre corto en lugar del correo.
 
 ## Cómo se usa
 
 Todo cuelga de `/api/v1`. Lo público no pide nada; la administración (`/api/v1/admin/…`) pide sesión.
 
 - **`/docs`** enumera las 80 operaciones con sus campos y permite probarlas: arriba, «Authorize», y se pega el token.
-- **Sesión.** `POST /api/v1/admin/auth/login` con correo y contraseña devuelve un `token`. Va en cada petición de
-  administración como `Authorization: Bearer <token>`. Dura 30 días (`SESSION_TTL_DAYS`).
+- **Sesión.** `POST /api/v1/admin/auth/login` con correo y contraseña (`email`, `password`) devuelve un `token`. Va
+  en cada petición de administración como `Authorization: Bearer <token>`. Dura 30 días (`SESSION_TTL_DAYS`). Quien
+  tenga nombre de usuario puede entrar con él: `username` en lugar de `email`.
 - **Roles.** Un `editor` gestiona todo el contenido y lee y clasifica el buzón. Solo un `admin` borra entradas del
   buzón y exporta suscriptores.
 - **Errores.** Siempre `{ "error": { "code", "message", "fields"? } }`. `fields` dice qué campo falla y por qué.
@@ -187,12 +188,15 @@ importarlo en una herramienta de correo.
 ```bash
 npm run user -- list
 npm run user -- create --email ana@correo.es --name "Ana" --role editor
+npm run user -- create --email club@correo.es --username barullo --name "Barullo" --role admin   # entra con «barullo»
+npm run user -- username --email ana@correo.es --username ana   # pone o cambia el nombre de usuario; sin --username, lo quita
 npm run user -- password --email ana@correo.es       # contraseña nueva; cierra todas sus sesiones
 npm run user -- deactivate --email ana@correo.es     # y `activate` para volver a activarlo
 ```
 
 Sin `--password` (ni la variable `USER_PASSWORD`), la contraseña se genera y se muestra una sola vez. Mínimo, 12
-caracteres. Cada cual cambia la suya con `POST /admin/auth/password`.
+caracteres. Cada cual cambia la suya con `POST /admin/auth/password`. El nombre de usuario es opcional: de 3 a 32
+caracteres (letras sin acento, números, punto, guion o guion bajo), sin «@», y no distingue mayúsculas.
 
 ## La API de un vistazo
 
@@ -223,8 +227,8 @@ Reglas que conviene saber:
   las imágenes con licencia.
 - **Páginas**: el conjunto es fijo (`home`, `agenda`, `galeria`, `club`, `contacto`, `entradas`, `propon`, `links`,
   `not-found`, `global`). Un campo vacío significa «la web usa su texto».
-- **Sesión**: 10 intentos de entrada por minuto desde una IP, y 8 fallos en 15 minutos para un mismo correo desde una
-  misma IP. No se bloquea la cuenta entera.
+- **Sesión**: 10 intentos de entrada por minuto desde una IP, y 8 fallos en 15 minutos para un mismo correo (o
+  nombre de usuario) desde una misma IP. No se bloquea la cuenta entera.
 - **Formularios**: 5 envíos cada 10 minutos por IP y 32 KiB de cuerpo. Tienen un campo trampa, `website`, que una
   persona nunca rellena: si llega con contenido, se responde como si todo fuera bien y se marca como `spam`.
 

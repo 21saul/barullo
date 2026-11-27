@@ -1,6 +1,7 @@
 // Gestión de usuarios por línea de órdenes. No hay registro ni gestión de usuarios por la API (plan §6.5).
-//   npm run user -- create --email <correo> --name "<nombre>" [--role admin|editor] [--password <contraseña>]
+//   npm run user -- create --email <correo> --name "<nombre>" [--username <usuario>] [--role admin|editor] [--password <contraseña>]
 //   npm run user -- list
+//   npm run user -- username --email <correo> [--username <usuario>]   (sin --username, se lo quita)
 //   npm run user -- deactivate --email <correo>      (cierra sus sesiones)
 //   npm run user -- activate --email <correo>
 //   npm run user -- password --email <correo> [--password <contraseña>]   (cierra todas sus sesiones)
@@ -11,22 +12,31 @@ import crypto from "node:crypto";
 import { parseArgs } from "node:util";
 import type { z } from "zod";
 import { zPassword } from "../src/auth/passwords.ts";
-import { createUser, findUserByEmail, listUsers, setUserActive, setUserPassword } from "../src/auth/users.data.ts";
+import {
+  createUser,
+  findUserByEmail,
+  listUsers,
+  setUserActive,
+  setUserPassword,
+  setUsername,
+} from "../src/auth/users.data.ts";
 import { loadConfig, type Config } from "../src/config.ts";
 import { closeDatabase, openDatabase, type Db } from "../src/db/index.ts";
 import { zRole } from "../src/domain/lists.ts";
 import { toLocalDateTime } from "../src/lib/dates.ts";
 import { AppError } from "../src/lib/errors.ts";
-import { zEmail, zShort } from "../src/lib/text.ts";
+import { zEmail, zShort, zUsername } from "../src/lib/text.ts";
 import { messageOf } from "../seed/lib/cli.ts";
 
 const USAGE = `Uso: npm run user -- <orden> [opciones]
 
 Órdenes:
-  create --email <correo> --name "<nombre>" [--role admin|editor] [--password <contraseña>]
-      Crea un usuario. Rol por defecto: editor.
+  create --email <correo> --name "<nombre>" [--username <usuario>] [--role admin|editor] [--password <contraseña>]
+      Crea un usuario. Rol por defecto: editor. Con --username puede entrar también con ese nombre, sin el correo.
   list
-      Lista los usuarios: correo, nombre, rol, si está activo y su último acceso.
+      Lista los usuarios: correo, nombre de usuario, nombre, rol, si está activo y su último acceso.
+  username --email <correo> [--username <usuario>]
+      Pone o cambia el nombre de usuario. Sin --username, se lo quita.
   deactivate --email <correo>
       Desactiva al usuario y cierra todas sus sesiones.
   activate --email <correo>
@@ -38,14 +48,14 @@ Sin --password, la contraseña se toma de la variable USER_PASSWORD; si tampoco 
 20 caracteres y se muestra una sola vez. Una contraseña dada a mano tiene que tener entre 12 y 200 caracteres.
 `;
 
-const COMMANDS = new Set(["create", "list", "deactivate", "activate", "password"]);
+const COMMANDS = new Set(["create", "list", "username", "deactivate", "activate", "password"]);
 const GENERATED_LENGTH = 20;
 const GENERATED_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
 /** Un fallo con un mensaje para quien lanza la orden: sale con 1 sin pila. */
 class UsageError extends Error {}
 
-type Options = { email?: string; name?: string; role?: string; password?: string; help?: boolean };
+type Options = { email?: string; username?: string; name?: string; role?: string; password?: string; help?: boolean };
 
 /** Los errores de parseArgs vienen en inglés: los dos habituales, en castellano. */
 function argumentProblem(error: unknown): string {
@@ -66,6 +76,7 @@ function parse(argv: string[]): { command: string | undefined; options: Options 
       strict: true,
       options: {
         email: { type: "string" },
+        username: { type: "string" },
         name: { type: "string" },
         role: { type: "string" },
         password: { type: "string" },
@@ -119,11 +130,13 @@ async function run(command: string, options: Options, db: Db, config: Config): P
   switch (command) {
     case "create": {
       const email = check("email", zEmail(), options.email);
+      const username = options.username === undefined ? null : check("username", zUsername(), options.username);
       const name = check("name", zShort(), options.name);
       const role = options.role === undefined ? "editor" : check("role", zRole, options.role);
       const { password, generated } = choosePassword(options);
-      const user = await createUser(db, { email, name, role, password });
+      const user = await createUser(db, { email, username, name, role, password });
       process.stdout.write(`Usuario creado: ${user.email} (${user.role}).\n`);
+      if (username !== null) process.stdout.write(`Entra también con el nombre de usuario: ${username}.\n`);
       if (generated) announceGenerated(password);
       return;
     }
@@ -135,13 +148,25 @@ async function run(command: string, options: Options, db: Db, config: Config): P
       }
       const rows = users.map((user) => [
         user.email,
+        user.username ?? "-",
         user.name,
         user.role,
         user.isActive ? "sí" : "no",
         user.lastLoginAt === null ? "nunca" : toLocalDateTime(user.lastLoginAt, config.siteTz).replace("T", " "),
       ]);
-      process.stdout.write(`${table([["CORREO", "NOMBRE", "ROL", "ACTIVO", "ÚLTIMO ACCESO"], ...rows])}\n`);
+      process.stdout.write(`${table([["CORREO", "USUARIO", "NOMBRE", "ROL", "ACTIVO", "ÚLTIMO ACCESO"], ...rows])}\n`);
       process.stdout.write(`${users.length} ${users.length === 1 ? "usuario" : "usuarios"}. Horas de ${config.siteTz}.\n`);
+      return;
+    }
+    case "username": {
+      const email = check("email", zEmail(), options.email);
+      const username = options.username === undefined ? null : check("username", zUsername(), options.username);
+      await setUsername(db, email, username);
+      process.stdout.write(
+        username === null
+          ? `Nombre de usuario quitado: ${email} entra solo con su correo.\n`
+          : `Nombre de usuario de ${email}: ${username}.\n`,
+      );
       return;
     }
     case "deactivate":

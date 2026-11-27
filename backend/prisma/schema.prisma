@@ -417,9 +417,11 @@ model BookingRequest {
 // ───────────────────────────────────────── Acceso ─────────────────────────────────────────
 
 /// passwordHash incluye el algoritmo, sus parámetros y la sal. Nunca la contraseña.
+/// username es opcional: un nombre corto para entrar sin escribir el correo (minúsculas ASCII, sin «@»).
 model User {
   id           Int       @id @default(autoincrement())
   email        String    @unique
+  username     String?   @unique
   name         String
   passwordHash String
   role         String    @default("editor")

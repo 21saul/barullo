@@ -97,16 +97,67 @@ describe("npm run user", () => {
     assert.equal((await t.db.user.findUniqueOrThrow({ where: { email: "repetido@barullo.test" } })).name, "Primero");
   });
 
-  test("listar: una tabla con correo, nombre, rol, activo y último acceso", async () => {
+  async function loginWithUsername(username: string, password: string): Promise<number> {
+    ip += 1;
+    const response = await t.app.inject({
+      method: "POST",
+      url: `${ADMIN_PREFIX}/auth/login`,
+      payload: { username, password },
+      remoteAddress: `10.2.1.${ip}`,
+    });
+    return response.statusCode;
+  }
+
+  test("crear con --username: se guarda en minúsculas y sirve para entrar; repetido, sale con 1 y dice que es el nombre de usuario", async () => {
+    const run = succeeded(
+      cli(["create", "--email", "club@barullo.test", "--username", "Barullo", "--name", "Barullo", "--role", "admin", "--password", "contraseña-del-club-1"]),
+    );
+    assert.match(run.stdout, /Usuario creado: club@barullo\.test \(admin\)\./);
+    assert.match(run.stdout, /Entra también con el nombre de usuario: barullo\./);
+    assert.equal((await t.db.user.findUniqueOrThrow({ where: { email: "club@barullo.test" } })).username, "barullo");
+    assert.equal(await loginWithUsername("barullo", "contraseña-del-club-1"), 200);
+    assert.equal((await login("club@barullo.test", "contraseña-del-club-1")).status, 200);
+
+    const again = cli(["create", "--email", "otro@barullo.test", "--username", "BARULLO", "--name", "Otro", "--password", "contraseña-de-otro-12"]);
+    assert.equal(again.status, 1);
+    assert.match(again.stderr, /Ya hay un usuario con ese nombre de usuario\./);
+    assert.equal(await t.db.user.count({ where: { email: "otro@barullo.test" } }), 0);
+    failsWith(["create", "--email", "malo@barullo.test", "--username", "con espacios", "--name", "Malo", "--password", "contraseña-larga-1"], /--username: /);
+    failsWith(["create", "--email", "malo@barullo.test", "--username", "a@b.es", "--name", "Malo", "--password", "contraseña-larga-1"], /--username: /);
+  });
+
+  test("username: pone, cambia y quita el nombre de usuario de un correo; el de otro no se puede coger", async () => {
+    const { user, password } = await createTestUser(t.db);
+    const other = await createTestUser(t.db, { username: "ocupado" });
+    assert.match(succeeded(cli(["username", "--email", user.email, "--username", "Taquilla"])).stdout, /Nombre de usuario de .*: taquilla\./);
+    assert.equal(await loginWithUsername("taquilla", password), 200);
+    succeeded(cli(["username", "--email", user.email, "--username", "puerta"]));
+    assert.equal(await loginWithUsername("taquilla", password), 401);
+    assert.equal(await loginWithUsername("puerta", password), 200);
+
+    const taken = cli(["username", "--email", user.email, "--username", "ocupado"]);
+    assert.equal(taken.status, 1);
+    assert.match(taken.stderr, /Ya hay un usuario con ese nombre de usuario\./);
+    assert.equal((await t.db.user.findUniqueOrThrow({ where: { id: other.user.id } })).username, "ocupado");
+
+    assert.match(succeeded(cli(["username", "--email", user.email])).stdout, /Nombre de usuario quitado/);
+    assert.equal((await t.db.user.findUniqueOrThrow({ where: { id: user.id } })).username, null);
+    assert.equal(await loginWithUsername("puerta", password), 401);
+    assert.equal((await login(user.email, password)).status, 200);
+    failsWith(["username", "--email", "nadie@barullo.test", "--username", "nadie"], /No hay ningún usuario con ese correo\./);
+  });
+
+  test("listar: una tabla con correo, nombre de usuario, nombre, rol, activo y último acceso", async () => {
     const { user, password } = await createTestUser(t.db, { name: "Lista Prueba", role: "admin" });
     assert.equal((await login(user.email, password)).status, 200);
-    const inactive = await createTestUser(t.db, { name: "Inactiva Prueba", isActive: false });
+    const inactive = await createTestUser(t.db, { name: "Inactiva Prueba", isActive: false, username: "inactiva.lista" });
     const run = succeeded(cli(["list"]));
-    assert.match(run.stdout, /CORREO\s+NOMBRE\s+ROL\s+ACTIVO\s+ÚLTIMO ACCESO/);
+    assert.match(run.stdout, /CORREO\s+USUARIO\s+NOMBRE\s+ROL\s+ACTIVO\s+ÚLTIMO ACCESO/);
     const line = run.stdout.split(/\r?\n/).find((text) => text.startsWith(user.email)) ?? "";
     assert.match(line, /Lista Prueba\s+admin\s+sí\s+\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
     const inactiveLine = run.stdout.split(/\r?\n/).find((text) => text.startsWith(inactive.user.email)) ?? "";
-    assert.match(inactiveLine, /Inactiva Prueba\s+editor\s+no\s+nunca$/);
+    assert.match(inactiveLine, /\s+inactiva\.lista\s+Inactiva Prueba\s+editor\s+no\s+nunca$/);
+    assert.match(line, /^\S+\s+-\s+Lista Prueba\s/, "sin nombre de usuario, un guion");
     assert.doesNotMatch(run.stdout, /scrypt\$/, "no enseña huellas");
   });
 

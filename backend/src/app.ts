@@ -91,7 +91,7 @@ function apiDescription(siteTz: string): string {
     "",
     "## Sesión",
     "",
-    "`POST /api/v1/admin/auth/login` con `{ email, password }` devuelve un `token`. Va en la cabecera",
+    "`POST /api/v1/admin/auth/login` con `{ email, password }` (o `{ username, password }`) devuelve un `token`. Va en la cabecera",
     "`Authorization: Bearer <token>` (en esta página, botón «Authorize»). Todo lo que cuelga de `/api/v1/admin`",
     "la exige: sin ella, 401. Hay dos roles, `editor` y `admin`; lo que solo puede hacer `admin` da 403 a `editor`.",
     "",

@@ -46,7 +46,7 @@ describe("loadConfig", () => {
       revalidateUrl: null,
       revalidateSecret: null,
       logLevel: "info",
-      seed: { adminEmail: null, adminPassword: null, demo: false },
+      seed: { adminEmail: null, adminUsername: null, adminPassword: null, demo: false },
     });
     assert.ok(config.ipHashSecret.length >= 32, "fuera de producción hay un secreto fijo de desarrollo");
   });
@@ -111,6 +111,7 @@ describe("loadConfig", () => {
       REVALIDATE_URL: "https://barullo.es/api/revalidate",
       REVALIDATE_SECRET: "s3cr3t",
       ADMIN_EMAIL: "admin@barullo.local",
+      ADMIN_USERNAME: "Barullo",
       ADMIN_PASSWORD: "una contraseña larga",
       LOG_LEVEL: "debug",
       SITE_TZ: "Atlantic/Canary",
@@ -121,7 +122,12 @@ describe("loadConfig", () => {
     assert.equal(config.publicBaseUrl, "https://api.barullo.es");
     assert.equal(config.revalidateUrl, "https://barullo.es/api/revalidate");
     assert.equal(config.revalidateSecret, "s3cr3t");
-    assert.deepEqual(config.seed, { adminEmail: "admin@barullo.local", adminPassword: "una contraseña larga", demo: false });
+    assert.deepEqual(config.seed, {
+      adminEmail: "admin@barullo.local",
+      adminUsername: "barullo",
+      adminPassword: "una contraseña larga",
+      demo: false,
+    });
     assert.equal(config.logLevel, "debug");
     assert.equal(config.siteTz, "Atlantic/Canary");
   });

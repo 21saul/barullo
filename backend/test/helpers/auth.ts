@@ -14,12 +14,13 @@ let counter = 0;
 /** Crea un usuario con una huella barata (N = 1024) para que las pruebas no tarden. */
 export async function createTestUser(
   db: Db,
-  options: { role?: Role; email?: string; name?: string; password?: string; isActive?: boolean } = {},
+  options: { role?: Role; email?: string; username?: string; name?: string; password?: string; isActive?: boolean } = {},
 ): Promise<{ user: SessionUser; password: string }> {
   counter += 1;
   const password = options.password ?? `contraseña-de-prueba-${counter}`;
   const user = await createUser(db, {
     email: options.email ?? `usuario-${counter}@barullo.test`,
+    ...(options.username === undefined ? {} : { username: options.username }),
     name: options.name ?? `Usuario de prueba ${counter}`,
     role: options.role ?? "editor",
     password,

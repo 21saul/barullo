@@ -64,9 +64,12 @@ function refusal(busy: readonly string[]): SeedError {
   );
 }
 
-/** El primer usuario que hay que crear, si toca: no hay usuarios y la configuración trae correo y contraseña. */
-async function firstAdminToCreate(db: Db, config: Config, log: (line: string) => void): Promise<{ email: string; password: string } | null> {
-  const { adminEmail, adminPassword } = config.seed;
+/**
+ * El primer usuario que hay que crear, si toca: no hay usuarios y la configuración trae correo y contraseña (y, si
+ * se quiere, ADMIN_USERNAME: un nombre de usuario para entrar sin escribir el correo).
+ */
+async function firstAdminToCreate(db: Db, config: Config, log: (line: string) => void): Promise<{ email: string; username: string | null; password: string } | null> {
+  const { adminEmail, adminUsername, adminPassword } = config.seed;
   if (adminEmail === null && adminPassword === null) return null;
   if (adminEmail === null || adminPassword === null) {
     log("ADMIN_EMAIL y ADMIN_PASSWORD tienen que ir juntas: no se crea el primer usuario.");
@@ -81,7 +84,7 @@ async function firstAdminToCreate(db: Db, config: Config, log: (line: string) =>
     const reason = checked.error.issues.map((issue) => issue.message).join(" ");
     throw new SeedError(`ADMIN_PASSWORD no vale para crear el primer usuario: ${reason} No se ha cambiado nada.`);
   }
-  return { email: adminEmail, password: adminPassword };
+  return { email: adminEmail, username: adminUsername, password: adminPassword };
 }
 
 /** Mide cada imagen (y la copia, si toca) antes de abrir la transacción. */
@@ -159,9 +162,19 @@ export async function runSeedWithData(data: SeedData, options: SeedOptions): Pro
 
   let createdAdmin = false;
   if (admin !== null) {
-    await createUser(db, { email: admin.email, name: FIRST_ADMIN_NAME, role: "admin", password: admin.password });
+    await createUser(db, {
+      email: admin.email,
+      username: admin.username,
+      name: FIRST_ADMIN_NAME,
+      role: "admin",
+      password: admin.password,
+    });
     createdAdmin = true;
-    log(`Primer usuario creado: ${admin.email} (admin).`);
+    log(
+      admin.username === null
+        ? `Primer usuario creado: ${admin.email} (admin).`
+        : `Primer usuario creado: ${admin.email} (admin), con el nombre de usuario ${admin.username}.`,
+    );
   }
   return { counts: await contentCounts(db), createdAdmin };
 }

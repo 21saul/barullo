@@ -28,7 +28,7 @@ export type Config = {
   revalidateUrl: string | null;
   revalidateSecret: string | null;
   logLevel: "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
-  seed: { adminEmail: string | null; adminPassword: string | null; demo: boolean };
+  seed: { adminEmail: string | null; adminUsername: string | null; adminPassword: string | null; demo: boolean };
 };
 
 const VARIABLES = [
@@ -49,6 +49,7 @@ const VARIABLES = [
   "REVALIDATE_URL",
   "REVALIDATE_SECRET",
   "ADMIN_EMAIL",
+  "ADMIN_USERNAME",
   "ADMIN_PASSWORD",
   "SEED_DEMO",
   "LOG_LEVEL",
@@ -207,6 +208,13 @@ const envSchema = z.object({
   REVALIDATE_URL: z.string().refine(isHttpUrl, { error: "tiene que ser una URL http:// o https://." }).optional(),
   REVALIDATE_SECRET: z.string().optional(),
   ADMIN_EMAIL: z.email({ error: "tiene que ser una dirección de correo." }).optional(),
+  ADMIN_USERNAME: z
+    .string()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9._-]{2,31}$/, {
+      error: "tiene que tener de 3 a 32 caracteres: letras sin acento, números, punto, guion o guion bajo.",
+    })
+    .optional(),
   ADMIN_PASSWORD: z.string().optional(),
   SEED_DEMO: flag.default(false),
   LOG_LEVEL: z
@@ -298,6 +306,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     logLevel: vars.LOG_LEVEL,
     seed: {
       adminEmail: vars.ADMIN_EMAIL ?? null,
+      adminUsername: vars.ADMIN_USERNAME ?? null,
       adminPassword: vars.ADMIN_PASSWORD ?? null,
       demo: vars.SEED_DEMO,
     },

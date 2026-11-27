@@ -12,7 +12,7 @@ import { createTestUser } from "../helpers/auth.ts";
 const NOW = "2026-11-24T12:00:00.000Z";
 const LOGIN = `${ADMIN_PREFIX}/auth/login`;
 const ME = `${ADMIN_PREFIX}/auth/me`;
-const FAILED = { error: { code: "unauthorized", message: "Correo o contraseña incorrectos." } };
+const FAILED = { error: { code: "unauthorized", message: "Usuario o contraseña incorrectos." } };
 const RATE_LIMITED = { error: { code: "rate_limited", message: "Demasiados intentos. Prueba de nuevo en un rato." } };
 const MINUTE = 60_000;
 
@@ -32,6 +32,11 @@ function login(t: TestApp, email: string, password: string, options: { ip?: stri
     remoteAddress: options.ip ?? freshIp(),
     ...(options.userAgent === undefined ? {} : { headers: { "user-agent": options.userAgent } }),
   });
+}
+
+/** Como `login`, con el cuerpo que se quiera: para entrar con nombre de usuario. */
+function loginAs(t: TestApp, payload: Record<string, unknown>, options: { ip?: string } = {}) {
+  return t.app.inject({ method: "POST", url: LOGIN, payload, remoteAddress: options.ip ?? freshIp() });
 }
 
 function later(ms: number): Date {
@@ -85,6 +90,64 @@ describe("inicio de sesión", () => {
     assert.equal(user.email, "mayusculas@barullo.test");
     const response = await login(t, `  ${user.email.toUpperCase()}  `, password);
     assert.equal(response.statusCode, 200);
+  });
+
+  test("con nombre de usuario: entra igual que con el correo, sin distinguir mayúsculas ni espacios, y devuelve el mismo usuario", async () => {
+    const { user, password } = await createTestUser(t.db, { username: "Barullo.Club", name: "Barullo" });
+    assert.equal((await t.db.user.findUniqueOrThrow({ where: { id: user.id } })).username, "barullo.club");
+    const response = await loginAs(t, { username: "  BARULLO.club ", password });
+    assert.equal(response.statusCode, 200);
+    const body = response.json() as { token: string; user: unknown };
+    assert.deepEqual(body.user, { id: user.id, email: user.email, name: "Barullo", role: "editor" });
+    const me = await t.app.inject({ method: "GET", url: ME, headers: { authorization: `Bearer ${body.token}` } });
+    assert.equal(me.statusCode, 200);
+    assert.equal((await login(t, user.email, password)).statusCode, 200, "con el correo sigue entrando");
+  });
+
+  test("con nombre de usuario: uno que no existe, una contraseña incorrecta y un usuario desactivado dan el mismo 401 que con correo", async () => {
+    const active = await createTestUser(t.db, { username: "activa" });
+    const inactive = await createTestUser(t.db, { username: "inactiva", isActive: false });
+    const responses = [
+      await loginAs(t, { username: "nadie", password: "una-contraseña-cualquiera" }),
+      await loginAs(t, { username: "activa", password: "no-es-la-contraseña" }),
+      await loginAs(t, { username: "inactiva", password: inactive.password }),
+    ];
+    for (const response of responses) {
+      assert.equal(response.statusCode, 401);
+      assert.deepEqual(response.json(), FAILED);
+    }
+    assert.equal(await t.db.session.count({ where: { userId: { in: [active.user.id, inactive.user.id] } } }), 0);
+  });
+
+  test("con nombre de usuario: tras 8 fallos desde una IP, esa IP recibe 429 para ese nombre; con su correo y desde otra IP sigue entrando", async () => {
+    const { user, password } = await createTestUser(t.db, { username: "limitada" });
+    const ip = freshIp();
+    for (let i = 0; i < 8; i++) {
+      assert.equal((await loginAs(t, { username: "limitada", password: "no-es-la-contraseña" }, { ip })).statusCode, 401);
+    }
+    const blocked = await loginAs(t, { username: "limitada", password }, { ip });
+    assert.equal(blocked.statusCode, 429);
+    assert.deepEqual(blocked.json(), RATE_LIMITED);
+    assert.equal((await loginAs(t, { username: "limitada", password })).statusCode, 200, "desde otra IP entra");
+    assert.equal((await login(t, user.email, password, { ip })).statusCode, 200, "el contador del correo es otro");
+  });
+
+  test("ni correo ni nombre de usuario, los dos a la vez o un nombre que no vale: 400 con el campo", async () => {
+    const fieldsOf = async (payload: Record<string, unknown>): Promise<unknown> => {
+      const response = await t.app.inject({ method: "POST", url: LOGIN, payload, remoteAddress: freshIp() });
+      assert.equal(response.statusCode, 400);
+      return (response.json() as { error: { fields: unknown } }).error.fields;
+    };
+    assert.deepEqual(await fieldsOf({ password: "x" }), { email: ["Escribe un correo válido."] });
+    assert.deepEqual(await fieldsOf({ email: "a@barullo.test", username: "barullo", password: "x" }), {
+      username: ["Manda el correo o el nombre de usuario, no los dos."],
+    });
+    assert.deepEqual(await fieldsOf({ username: "con espacios", password: "x" }), {
+      username: ["Escribe tu nombre de usuario."],
+    });
+    assert.deepEqual(await fieldsOf({ username: "a@barullo.test", password: "x" }), {
+      username: ["Escribe tu nombre de usuario."],
+    });
   });
 
   test("al entrar bien: borra las sesiones caducadas, guarda el agente de usuario y lastLoginAt, y rehace una huella débil", async () => {

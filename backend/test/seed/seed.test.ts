@@ -278,6 +278,25 @@ describe("primer usuario", () => {
     }
   });
 
+  test("con ADMIN_USERNAME el primer usuario tiene además ese nombre de usuario, en minúsculas; sin ella, ninguno", async () => {
+    const t = await createTestApp({ now: NOW, env: { ...ADMIN, ADMIN_USERNAME: "Barullo" } });
+    try {
+      assert.equal((await seed(t)).createdAdmin, true);
+      const user = await t.db.user.findUniqueOrThrow({ where: { email: "admin@barullo.test" } });
+      assert.equal(user.username, "barullo");
+      assert.equal(user.role, "admin");
+    } finally {
+      await t.close();
+    }
+    const plain = await createTestApp({ now: NOW, env: ADMIN });
+    try {
+      await seed(plain);
+      assert.equal((await plain.db.user.findUniqueOrThrow({ where: { email: "admin@barullo.test" } })).username, null);
+    } finally {
+      await plain.close();
+    }
+  });
+
   test("criterio 9: si ya hay algún usuario, no se crea el primero", async () => {
     const t = await createTestApp({ now: NOW, env: ADMIN });
     try {

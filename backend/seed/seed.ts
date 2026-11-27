@@ -21,7 +21,8 @@ Lánzala con el servidor parado.
                    SEED_DEMO=1 hace lo mismo.
   --remove-demo    Quita la demostración (por sus claves) y sus ficheros de uploads/demo/.
 
-Con ADMIN_EMAIL y ADMIN_PASSWORD, y si no hay ningún usuario, crea el primero con rol admin.
+Con ADMIN_EMAIL y ADMIN_PASSWORD, y si no hay ningún usuario, crea el primero con rol admin (con ADMIN_USERNAME,
+además, con ese nombre de usuario).
 `;
 
 type Options = { force?: boolean; demo?: boolean; "remove-demo"?: boolean; help?: boolean };

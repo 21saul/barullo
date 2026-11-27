@@ -15,12 +15,16 @@ const BAD_URL = "No es una dirección web válida.";
 const BAD_HREF = "No es un enlace válido: tiene que ser una dirección http(s), mailto:, tel: o una ruta que empiece por /.";
 const BAD_EMAIL = "No es un correo válido.";
 const BAD_SLUG = "Solo minúsculas, números y guiones.";
+const BAD_USERNAME =
+  "De 3 a 32 caracteres: letras sin acento, números, punto, guion o guion bajo, y empieza por letra o número.";
 const NOT_PARAGRAPHS = "Tiene que ser una lista de párrafos.";
 const EMPTY_PARAGRAPH = "Un párrafo no puede estar vacío.";
 const BLANK_LINE_IN_PARAGRAPH = "Un párrafo no puede tener líneas en blanco: sepáralo en dos.";
 
 export const SINGLE_LINE = /^[^\n]*$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Sin «@»: así un nombre de usuario nunca se confunde con un correo. */
+const USERNAME = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 /** Una línea en blanco: un salto, espacio opcional y otro salto. */
 const BLANK_LINE = /\n[^\S\n]*\n/;
 /** Lo que no puede aparecer en una dirección: espacios, caracteres de control y barras invertidas. */
@@ -123,6 +127,17 @@ export function zEmail(message: string = BAD_EMAIL): z.ZodType<string> {
     .overwrite((value) => normalizeText(value).toLowerCase())
     .max(TEXT_LIMITS.short, { error: atMost(TEXT_LIMITS.short), abort: true })
     .regex(z.regexes.email, message);
+}
+
+/**
+ * Nombre de usuario: recortado y en minúsculas; `^[a-z0-9][a-z0-9._-]{2,31}$` (de 3 a 32 caracteres, sin «@»).
+ * `message` es el mensaje cuando no vale.
+ */
+export function zUsername(message: string = BAD_USERNAME): z.ZodType<string> {
+  return z
+    .string({ error: message })
+    .overwrite((value) => normalizeText(value).toLowerCase())
+    .regex(USERNAME, message);
 }
 
 /** Slug: `^[a-z0-9]+(-[a-z0-9]+)*$`, hasta 100 caracteres. */
