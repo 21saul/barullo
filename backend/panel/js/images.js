@@ -1,5 +1,5 @@
 // Imágenes: elegir ficheros, subirlos, enseñarlos y el campo «una imagen» de los formularios.
-import { api, ApiError, mediaSrc } from "./api.js";
+import { api, ApiError, mediaSrc, thumbSrc } from "./api.js";
 import { h, mount } from "./dom.js";
 import { MEDIA_KIND } from "./format.js";
 import { icon } from "./icons.js";
@@ -62,11 +62,15 @@ export async function uploadImage(file, options) {
   return result.media;
 }
 
-/** Una imagen de la API como `<img>`, cargada solo cuando va a verse. */
+/**
+ * Una imagen de la API como `<img>`, cargada solo cuando va a verse.
+ *   thumb   true para usar su miniatura (rejillas, filas, vistas previas pequeñas): pesa unas veinte veces menos
+ *   alt     texto alternativo; por defecto, el de la imagen
+ */
 export function picture(media, options = {}) {
-  return h("img", {
+  const image = h("img", {
     class: options.class,
-    src: mediaSrc(media),
+    src: options.thumb === true ? thumbSrc(media) : mediaSrc(media),
     alt: options.alt ?? media.alt ?? "",
     width: media.width,
     height: media.height,
@@ -74,6 +78,17 @@ export function picture(media, options = {}) {
     decoding: "async",
     draggable: false,
   });
+  if (options.thumb === true) {
+    // Si la miniatura no se pudiera hacer, se enseña la imagen entera.
+    image.addEventListener(
+      "error",
+      () => {
+        image.src = mediaSrc(media);
+      },
+      { once: true },
+    );
+  }
+  return image;
 }
 
 /** La miniatura de una fila: la imagen o, si no hay, un hueco con un icono. */
@@ -82,7 +97,7 @@ export function thumb(media, options = {}) {
   if (media === null || media === undefined) {
     return h("div", { class: `${shape} thumb-empty` }, icon(options.icon ?? "image", { size: 20 }));
   }
-  return picture(media, { class: shape, alt: "" });
+  return picture(media, { class: shape, alt: "", thumb: true });
 }
 
 // ─────────────────────────────── Elegir una imagen ya subida ──────────────────────────────
@@ -119,7 +134,7 @@ export function pickFromLibrary(options = {}) {
                   handle.close();
                 },
               },
-              picture(media, { alt: media.alt || `Imagen ${media.id}` }),
+              picture(media, { alt: media.alt || `Imagen ${media.id}`, thumb: true }),
             ),
           );
         }
@@ -219,7 +234,7 @@ export function imageField(options) {
 
   function paint() {
     preview.classList.toggle("has-image", media !== null);
-    mount(preview, media === null ? icon("image", { size: 28 }) : picture(media, { alt: media.alt || `El ${noun}` }));
+    mount(preview, media === null ? icon("image", { size: 28 }) : picture(media, { alt: media.alt || `El ${noun}`, thumb: true }));
     mount(
       side,
       options.hint === undefined ? null : h("p.field-hint", options.hint),

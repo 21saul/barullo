@@ -270,6 +270,15 @@ export function mediaSrc(media) {
   }
 }
 
+/**
+ * La dirección de la miniatura de una imagen (480 px de lado largo, en WebP): la misma ruta, en /thumbs/. Para
+ * rejillas y filas, donde la imagen entera pesaría de más; para verla en grande, `mediaSrc`.
+ */
+export function thumbSrc(media) {
+  const src = mediaSrc(media);
+  return src.startsWith("/uploads/") ? `/thumbs/${src.slice("/uploads/".length)}` : src;
+}
+
 // ─────────────────────────────── Datos de referencia (GET /meta) ──────────────────────────
 
 let metaPromise = null;

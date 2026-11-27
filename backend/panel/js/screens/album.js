@@ -217,7 +217,7 @@ function album(ctx, initialEvent, site) {
           paintSelection();
         },
       },
-      picture(photo, { alt: photo.alt || "Foto del álbum" }),
+      picture(photo, { alt: photo.alt || "Foto del álbum", thumb: true }),
       h("span.photo-number"),
       h("span.photo-check", icon("check", { size: 14 })),
       h("span.photo-flag", { hidden: true }, "Portada"),
