@@ -18,6 +18,7 @@ contradice al código, manda el código y hay que corregir la skill.
 | `reference/modulo.md` | Anatomía de un módulo y plantilla de datos, esquemas y rutas | Antes de escribir una ruta |
 | `reference/utilidades.md` | Firmas de lo común: configuración, errores, contexto, textos, fechas, slugs, paginación, imágenes, sesión | Antes de reimplementar algo que ya existe |
 | `reference/pruebas.md` | El arnés de pruebas, la plantilla de un fichero de prueba y sus reglas | Antes de escribir una prueba |
+| `docs/panel.md` (raíz del repo) | El panel de administración: cómo se entra, cómo está hecho, cómo se añade una pantalla | Antes de tocar `backend/panel/` o `src/panel/` |
 
 ## 1. Entorno y comandos
 
@@ -74,12 +75,14 @@ backend/
     modules/site/             ajustes, redes, horario, menús, páginas, bloques, FAQ, legales, /admin/meta
     modules/media/            subida, tratamiento, marca de agua, ficheros, fotos de álbum
     modules/inbox/            los tres formularios públicos y su bandeja
+    panel/                    sirve el panel de administración en /admin/ (solo ficheros; ver docs/panel.md)
     generated/                cliente de Prisma (no se versiona, no se edita)
   seed/                       datos iniciales en JSON, extracción y siembra
   scripts/                    usuarios, volcado, restauración, reinicio, ejecutor de pruebas
   test/helpers/               aplicación de prueba con base temporal · test/<módulo>/ sus pruebas
+  panel/                      el panel: aplicación de navegador sin compilación ni dependencias (docs/panel.md)
   assets/                     wordmark para la marca de agua
-  data/                       barullo.db, uploads/ (público), originals/ (privado), tmp/ (no se versiona)
+  data/                       barullo.db, uploads/ (público), thumbs/ (miniaturas), originals/ (privado), tmp/ (no se versiona)
 ```
 
 **Tres capas por módulo**, cada una en su fichero (`<recurso>.data.ts`, `<recurso>.schemas.ts`,
@@ -95,7 +98,9 @@ fija. Añadir una ruta no toca `app.ts`.
 ## 3. Convenciones de la API
 
 - **Rutas.** Lectura pública y formularios bajo `/api/v1`; administración bajo `/api/v1/admin`; imágenes públicas en
-  `/uploads/`; `/health`, `/health/ready` y `/docs` en la raíz. Usa las constantes `API_PREFIX` y `ADMIN_PREFIX`.
+  `/uploads/` y sus miniaturas en `/thumbs/`; el panel en `/admin/`; `/health`, `/health/ready` y `/docs` en la raíz.
+  Usa las constantes `API_PREFIX` y `ADMIN_PREFIX`. Ojo: `/admin/` es el panel (ficheros, sin sesión) y
+  `/api/v1/admin` es la API (siempre con sesión).
 - **Administración protegida de oficio.** Toda ruta bajo `ADMIN_PREFIX` exige sesión sin que el módulo haga nada (lo
   impone el complemento de acceso; la única excepción es el inicio de sesión). Para exigir además rol `admin`:
   `onRequest: app.requireAdmin`.

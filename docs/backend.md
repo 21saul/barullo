@@ -33,6 +33,8 @@ Todo lo necesario para usarlo y mantenerlo está dentro de su carpeta:
 
 ## Qué queda fuera
 
-Lo describe `backend/plan.md` §15: el panel de administración, el correo (avisos, alta y baja), el despliegue en
+El panel de administración ya existe: lo sirve el propio backend en `/admin/` y está contado en `docs/panel.md`.
+
+Lo demás lo describe `backend/plan.md` §15: el correo (avisos, alta y baja), el despliegue en
 un servidor con disco persistente y el cambio efectivo a MySQL. Conectar la web a la API ya está hecho
 (`docs/web-api.md`).

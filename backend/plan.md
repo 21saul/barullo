@@ -969,6 +969,7 @@ El código de las rutas y de la capa de datos no cambia.
 ### 15.3 Lo demás
 
 - **Panel de administración.** La API está pensada para él. Si es una aplicación de navegador, se puede añadir el envío del token en una cookie sin cambiar el esquema.
+  > **Hecho el 2026-11-27.** El registro está en §18 y la referencia, en `docs/panel.md`.
 - **Correo.** Aviso al club cuando llega un mensaje o una propuesta, confirmación de alta y baja con un clic. El `unsubscribeToken` ya existe.
 - **Despliegue.** Un servidor con disco persistente (no Vercel), un proxy con HTTPS delante y copia diaria de `data/`.
 - **Datos reales pendientes.** Dirección, teléfono y redes de `SITE` son de relleno; CIF y datos registrales están como `[PENDIENTE]`. Se corrigen por la API en cuanto existan.
@@ -1110,4 +1111,36 @@ cumplen fichas detalladas, con skills propias. Las fichas están en `encargos/we
 - **SoundCloud de una línea de cartel sin artista**: la API no lo guarda (lo lleva el artista enlazado).
 - **Agenda vacía**: con cero noches el héroe de `/agenda` dice «0 noches por delante en Barullo.». Es texto de la
   maqueta de antes; no se ha tocado.
-- Lo demás de §15.3: panel, correo, despliegue, datos reales.
+- Lo demás de §15.3: correo, despliegue, datos reales (el panel está hecho: §18).
+
+## 18. Registro del panel de administración (§15.3)
+
+Rama `feat/api/admin`, sacada de `backend` el 2026-11-27. Referencia: `docs/panel.md`.
+
+### 18.1 Decisiones tomadas
+
+| Qué | Decisión | Motivo |
+|---|---|---|
+| Dónde vive | Lo sirve el propio backend en `/admin/` (`src/panel/`, ficheros en `backend/panel/`) | Mismo origen que la API: sin CORS, sin cookies y con subidas directas de hasta 25 MB. No depende de dónde se aloje la web (un alojamiento como Vercel limita el tamaño de lo que pasa por él) |
+| Con qué está hecho | Módulos ES escritos a mano, sin compilación y sin dependencias | El backend no compila nada y cada dependencia nueva es una decisión de arquitectura. Se intentó Preact con htm y la instalación no se autorizó: se hizo un juego de piezas propio (`dom.js`, `form.js`, `ui.js`) |
+| Sesión | El token `Bearer` de la API, guardado en el navegador | No hay cookie, así que no hay CSRF; la política de contenido solo deja ejecutar scripts propios |
+| Entrada | Nombre de usuario o correo. `User.username`, opcional y único (migración `20261127120000_user_username`) | Se pidió entrar con un nombre corto («barullo»), no con un correo. Minúsculas ASCII y sin «@»: nunca se confunde con un correo |
+| Credenciales | En `backend/.env` (`ADMIN_USERNAME`, `ADMIN_PASSWORD`) y, cifradas, en la base. Nunca en el repositorio | Un repositorio no es sitio para una contraseña |
+| Política de contenido | Propia de `/admin/`: solo scripts y estilos propios, nada en línea, sin `upgrade-insecure-requests` | Con la de helmet, abierto por http desde un móvil de la red local, el navegador pediría todo por https y el panel quedaría en blanco |
+| Caché de sus ficheros | `no-cache` con ETag | No llevan versión en el nombre: el navegador pregunta siempre y recibe un 304 si no han cambiado |
+| Fechas | Día, hora de apertura y hora de cierre, en la hora del club. El cierre de madrugada es del día siguiente | Es como lo piensa quien lo rellena. La API recibe la fecha sin zona y la interpreta en `SITE_TZ` |
+| Orden de las fotos | Se guarda solo, un momento después del último cambio. El resto de formularios, con «Guardar» | Ordenar es una ráfaga de gestos; pedir «guardar» tras cada uno estorba |
+| Subida de fotos | De dos en dos, cada una ya dentro del álbum; al acabar se dejan en el orden de sus nombres | Si se corta a medias, lo subido ya está en el álbum; el orden de llegada no es el de los ficheros |
+| Miniaturas | `/thumbs/<clave>`: la copia pública a 480 px en WebP, hecha la primera vez que se pide y guardada en `data/thumbs/` | Un álbum de cientos de fotos a tamaño completo es inviable con datos móviles. Sale de la copia pública: no enseña nada nuevo |
+| Borrar una foto del álbum | La quita del álbum y borra la imagen; si era la portada, deja de serlo | Quien borra una foto quiere que desaparezca, no que se quede suelta o de portada |
+
+### 18.2 Lo que queda
+
+- **Usuarios desde el panel**: se siguen creando con `npm run user`. Con un solo usuario no compensaba.
+- **Avisos por correo** de lo que llega al buzón (§15.3): hay que mirar el panel.
+- **Arrastrar con el dedo** para ordenar fotos: en el móvil se ordena eligiendo la foto y pulsando «Antes», «Después»,
+  «Primera» o «Última»; arrastrar solo funciona con ratón.
+- **Volver a «la web usa su lista»** en un grupo de bloques con mínimo: la API no admite una lista vacía donde el
+  registro pide al menos un elemento, así que una lista ya guardada no se puede dejar vacía desde el panel. Si hace
+  falta, es un cambio de `countProblem` (`src/domain/blocks.ts`) y de su prueba.
+- **Despliegue**: el panel viaja con el backend. En producción, detrás de HTTPS.

@@ -2,8 +2,9 @@
 
 Servicio aparte de la web que guarda el contenido de Barullo (noches, fotos, textos, ajustes), lo sirve por HTTP y
 recibe los tres formularios. Fastify 5, zod 4 y Prisma 7 sobre SQLite. **La web lo usa** cuando tiene
-`BARULLO_API_URL` (`docs/web-api.md`). No hay panel: se edita con un cliente HTTP, con la documentación
-interactiva de `/docs` o con scripts.
+`BARULLO_API_URL` (`docs/web-api.md`). El contenido se edita con el **panel de administración**, que este mismo
+servicio sirve en `/admin/` (`docs/panel.md`); también con cualquier cliente HTTP, con la documentación interactiva de
+`/docs` o con scripts.
 
 - Por qué está hecho así: `plan.md`.
 - Cómo se trabaja dentro (capas, convenciones, pruebas): la skill `barullo-backend` (`.claude/skills/`).
@@ -33,8 +34,8 @@ interactiva de `/docs` o con scripts.
 npm install                 # dependencias y cliente de Prisma (src/generated/)
 npm run db:deploy           # crea data/barullo.db con las migraciones
 npm run db:seed             # carga el contenido actual de la web: 5 noches, 84 fotos, páginas, FAQ, legales
-npm run user -- create --email tu@correo.es --name "Tu nombre" --role admin   # muestra la contraseña una sola vez
-npm run dev                 # http://127.0.0.1:4000 · documentación en http://127.0.0.1:4000/docs
+npm run user -- create --email tu@correo.es --username tunombre --name "Tu nombre" --role admin   # muestra la contraseña una sola vez
+npm run dev                 # http://127.0.0.1:4000 · panel en /admin/ · documentación en /docs
 ```
 
 La siembra crea además el primer usuario si en `.env` hay `ADMIN_EMAIL` y `ADMIN_PASSWORD` y todavía no existe
@@ -43,6 +44,9 @@ ninguno. Con `ADMIN_USERNAME`, ese usuario puede entrar también con un nombre c
 ## Cómo se usa
 
 Todo cuelga de `/api/v1`. Lo público no pide nada; la administración (`/api/v1/admin/…`) pide sesión.
+
+- **`/admin/`** es el panel: una aplicación de navegador (`backend/panel/`, sin compilación ni dependencias) que usa
+  esta misma API con la sesión de quien entra. Lo que sigue es la API que hay debajo, para scripts y otros clientes.
 
 - **`/docs`** enumera las 80 operaciones con sus campos y permite probarlas: arriba, «Authorize», y se pega el token.
 - **Sesión.** `POST /api/v1/admin/auth/login` con correo y contraseña (`email`, `password`) devuelve un `token`. Va
@@ -238,7 +242,7 @@ Reglas que conviene saber:
 |---|---|
 | `npm run dev` · `npm start` | Arranca el servicio, con recarga al guardar o sin ella |
 | `npm run typecheck` | Comprueba los tipos (`tsc --noEmit`). No hay compilación: el código se ejecuta con `tsx` |
-| `npm test` | Todas las pruebas (713). `npm test -- test/agenda test/core/health.test.ts` pasa solo esas carpetas o ficheros. `TEST_CONCURRENCY=2 npm test` en un equipo cargado |
+| `npm test` | Todas las pruebas (748). `npm test -- test/agenda test/core/health.test.ts` pasa solo esas carpetas o ficheros. `TEST_CONCURRENCY=2 npm test` en un equipo cargado |
 | `npm run db:deploy` | Aplica las migraciones pendientes (instalación, producción) |
 | `npm run db:migrate -- --name <nombre>` | Crea y aplica una migración a partir del esquema (desarrollo). No genera el cliente |
 | `npm run db:generate` | Genera el cliente de Prisma en `src/generated/prisma` |
@@ -291,10 +295,12 @@ Todo vive en `data/` (no se versiona):
 
 ## Pruebas
 
-`npm test` pasa 713 pruebas con `node:test`, sin abrir ningún puerto: cada fichero construye su propia aplicación
+`npm test` pasa 748 pruebas con `node:test`, sin abrir ningún puerto: cada fichero construye su propia aplicación
 con una base temporal. Las de `test/arch/` vigilan las reglas del proyecto (el esquema se puede llevar a MySQL,
 Prisma solo en la capa de datos, el reloj siempre inyectado). `test/auth/admin-guard.test.ts` comprueba que toda
-ruta de administración, también las que se añadan, da 401 sin sesión.
+ruta de administración, también las que se añadan, da 401 sin sesión. Las de `test/panel/` comprueban cómo se sirve el
+panel y las reglas de su código (nada en línea, nada de `innerHTML`, cada pantalla de la tabla de rutas existe); el
+panel en un navegador de verdad se prueba con `tools/panel/` (raíz del repo).
 
 ## Paso a MySQL o MariaDB
 
