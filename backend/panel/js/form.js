@@ -208,6 +208,22 @@ export async function submit(form, work, options = {}) {
   }
 }
 
+/**
+ * Cambia las rutas de los errores de la API antes de que `submit` los coloque, cuando el formulario llama a un campo
+ * de otra manera que la API: `rename(ruta)` devuelve la ruta nueva, o null para dejarla como está. Se usa dentro del
+ * trabajo de `submit`, en un `catch` que vuelve a lanzar el error.
+ *   renameFieldErrors(error, (path) => (path === "startsAt" ? "day" : null));
+ */
+export function renameFieldErrors(error, rename) {
+  if (!(error instanceof ApiError) || error.fields === null) return;
+  const renamed = {};
+  for (const [path, messages] of Object.entries(error.fields)) {
+    const to = rename(path) ?? path;
+    renamed[to] = [...(renamed[to] ?? []), ...messages];
+  }
+  error.fields = renamed;
+}
+
 // ───────────────────────────────────────── Campos ──────────────────────────────────────────
 
 function asText(value) {
@@ -298,13 +314,15 @@ export function textArea(scope, key, options = {}) {
  */
 export function numberInput(scope, key, options = {}) {
   const step = options.step ?? 1;
+  // El teclado numérico del iPhone no tiene signo menos: solo se pide cuando el número no puede ser negativo.
+  const neverNegative = options.min !== undefined && options.min >= 0;
   const input = h("input.input", {
     type: "number",
     value: asText(scope.get(key)),
     min: options.min,
     max: options.max,
     step,
-    inputMode: Number.isInteger(step) ? "numeric" : "decimal",
+    inputMode: neverNegative ? (Number.isInteger(step) ? "numeric" : "decimal") : undefined,
     placeholder: options.placeholder,
     autocomplete: "off",
   });

@@ -1169,6 +1169,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .switch-track {
   position: relative;
   flex: none;
+  pointer-events: none;
   width: 48px;
   height: 28px;
   border-radius: 999px;

@@ -15,7 +15,7 @@ import {
   splitLocal,
   TICKET_PROVIDER,
 } from "../format.js";
-import { compactRow, createForm, field, fields, listEditor, row, submit, textInput, toggle } from "../form.js";
+import { compactRow, createForm, field, fields, listEditor, renameFieldErrors, row, submit, textInput, toggle } from "../form.js";
 import { icon } from "../icons.js";
 import { imageField, thumb } from "../images.js";
 import {
@@ -284,14 +284,9 @@ function toBody(changes, values, artists) {
 }
 
 /** Los errores de fechas de la API (startsAt, endsAt) se enseñan en los campos de día y hora del formulario. */
+const DATE_FIELDS = { startsAt: "day", endsAt: "closes" };
 function mapFieldErrors(error) {
-  if (error?.fields === null || error?.fields === undefined) return;
-  const renames = { startsAt: "day", endsAt: "closes" };
-  for (const [from, to] of Object.entries(renames)) {
-    if (error.fields[from] === undefined) continue;
-    error.fields[to] = [...(error.fields[to] ?? []), ...error.fields[from]];
-    delete error.fields[from];
-  }
+  renameFieldErrors(error, (path) => DATE_FIELDS[path] ?? null);
 }
 
 function missingDates(values) {
