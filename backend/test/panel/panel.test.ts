@@ -159,6 +159,57 @@ describe("panel: reglas de su código", () => {
     assert.deepEqual(linesMatching(scripts, /\bimport\s*\(?\s*["']https?:|from\s+["']https?:/), []);
   });
 
+  /** Los nombres que exporta un módulo: `export function x`, `export const x`, `export class x`. */
+  function exportsOf(file: PanelFile): Set<string> {
+    return new Set([...file.text.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map((match) => match[1] ?? ""));
+  }
+
+  function resolveImport(from: PanelFile, specifier: string): PanelFile | undefined {
+    const target = path.posix.join(path.posix.dirname(from.relative), specifier);
+    return scripts.find((file) => file.relative === target);
+  }
+
+  test("todo lo que un módulo importa existe: el fichero y cada nombre", () => {
+    const problems: string[] = [];
+    for (const file of scripts) {
+      for (const match of file.text.matchAll(/^import\s+(?:\{([^}]*)\}\s+from\s+)?["'](\.{1,2}\/[^"']+)["'];?$/gm)) {
+        const specifier = match[2] ?? "";
+        const target = resolveImport(file, specifier);
+        if (target === undefined) {
+          problems.push(`${file.relative}: importa ${specifier}, que no existe`);
+          continue;
+        }
+        const available = exportsOf(target);
+        const names = (match[1] ?? "")
+          .split(",")
+          .map((name) => name.trim().split(/\s+as\s+/)[0] ?? "")
+          .filter((name) => name !== "");
+        for (const name of names) {
+          if (!available.has(name)) problems.push(`${file.relative}: importa «${name}» de ${specifier}, que no lo exporta`);
+        }
+      }
+    }
+    assert.deepEqual(problems, []);
+  });
+
+  test("cada ruta de la tabla de main.js carga un módulo que existe y que exporta su pantalla", () => {
+    const main = scripts.find((file) => file.relative === "js/main.js");
+    assert.ok(main !== undefined);
+    const aliases = new Map(
+      [...main.text.matchAll(/^const (\w+) = \(\) => import\("(\.\/[^"]+)"\);$/gm)].map((match) => [match[1] ?? "", match[2] ?? ""]),
+    );
+    const routes = [...main.text.matchAll(/\{ path: "([^"]+)",.*?load: (?:\(\) => import\("([^"]+)"\)|(\w+)), view: "(\w+)" \}/g)];
+    assert.ok(routes.length >= 20, `solo se han reconocido ${routes.length} rutas: ¿ha cambiado la forma de la tabla?`);
+    const problems: string[] = [];
+    for (const [, routePath = "", inline, alias = "", view = ""] of routes) {
+      const specifier = inline ?? aliases.get(alias);
+      const target = specifier === undefined ? undefined : resolveImport(main, specifier);
+      if (target === undefined) problems.push(`${routePath}: su módulo (${specifier ?? alias}) no existe`);
+      else if (!exportsOf(target).has(view)) problems.push(`${routePath}: ${target.relative} no exporta «${view}»`);
+    }
+    assert.deepEqual(problems, []);
+  });
+
   test("las comprobaciones detectan una infracción", () => {
     const fake: PanelFile[] = [
       { relative: "js/x.js", text: 'el.innerHTML = texto;\n// el.innerHTML en un comentario no cuenta\nel.setAttribute("style", "color:red");' },
