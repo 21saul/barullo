@@ -25,6 +25,7 @@ import { agendaModule } from "./modules/agenda/index.ts";
 import { inboxModule } from "./modules/inbox/index.ts";
 import { mediaModule } from "./modules/media/index.ts";
 import { siteModule } from "./modules/site/index.ts";
+import { panelPlugin } from "./panel/index.ts";
 
 export type BuildOptions = {
   config: Config;
@@ -201,6 +202,7 @@ async function setUp(app: FastifyInstance, config: Config, db: Db, options: Buil
 
   await app.register(authPlugin);
   for (const plugin of MODULES) await app.register(plugin);
+  await app.register(panelPlugin);
 }
 
 /**
