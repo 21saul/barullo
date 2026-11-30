@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ClubEvent } from "@/content/events";
+import type { Album } from "@/lib/types";
 import { shortDate } from "@/lib/dates";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { Carousel } from "@/components/ui/Carousel";
@@ -10,7 +10,7 @@ import { Carousel } from "@/components/ui/Carousel";
  * las portadas laterales algo encogidas, para que la del centro mande; al
  * arrastrar se nota el cambio de plano.
  */
-export function GalleryStrip({ albums }: { albums: { event: ClubEvent; photos: string[] }[] }) {
+export function GalleryStrip({ albums }: { albums: Album[] }) {
   if (albums.length === 0) return null;
 
   return (

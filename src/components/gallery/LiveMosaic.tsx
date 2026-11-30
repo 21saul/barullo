@@ -6,7 +6,7 @@ import type PhotoSwipeLightbox from "photoswipe/lightbox";
 import "photoswipe/style.css";
 import { Icon } from "@/components/ui/Icon";
 import { savePhoto } from "@/lib/seal-photo";
-import { SITE } from "@/content/site";
+import { instagramHandle } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
 export type MosaicPhoto = { src: string; w: number; h: number };
@@ -38,7 +38,18 @@ const gap = (n: number, cols: number, bigCells: number) => (cols - ((n - 1 + big
  * El pase sólo corre con la rejilla a la vista, sin el ratón encima y sin
  * «reducir movimiento».
  */
-export function LiveMosaic({ photos, title, slug }: { photos: MosaicPhoto[]; title: string; slug: string }) {
+export function LiveMosaic({
+  photos,
+  title,
+  slug,
+  instagram,
+}: {
+  photos: MosaicPhoto[];
+  title: string;
+  slug: string;
+  /** URL del perfil de Instagram; sin ella no se pinta el enlace del cierre. */
+  instagram?: string;
+}) {
   const [big, setBig] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
@@ -220,9 +231,11 @@ export function LiveMosaic({ photos, title, slug }: { photos: MosaicPhoto[]; tit
           )}
         >
           <span className="text-[10px] font-black uppercase tracking-[0.14em] text-dust">¿Sales en alguna?</span>
-          <a href={SITE.socials.instagram} target="_blank" rel="noopener noreferrer" className="caps text-sm leading-tight text-milk hover:text-acid">
-            Guárdala y etiquétanos en @barulloclub
-          </a>
+          {instagram && (
+            <a href={instagram} target="_blank" rel="noopener noreferrer" className="caps text-sm leading-tight text-milk hover:text-acid">
+              Guárdala y etiquétanos en {instagramHandle(instagram) ?? "@barulloclub"}
+            </a>
+          )}
         </li>
       </ul>
 

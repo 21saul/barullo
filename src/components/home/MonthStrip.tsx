@@ -27,7 +27,17 @@ const IDLE_MS = 7000;
  * barrita de progreso bajo la miniatura activa. Con «reducir movimiento» no
  * pasa sola ni gira nada.
  */
-export function MonthStrip({ nights, days, total }: { nights: StripNight[]; days: StripDay[]; total: number }) {
+export function MonthStrip({
+  nights,
+  days,
+  total,
+  title = "Este mes",
+}: {
+  nights: StripNight[];
+  days: StripDay[];
+  total: number;
+  title?: string;
+}) {
   const [viewportRef, api] = useEmblaCarousel({ align: "center", loop: nights.length > 2 });
   const [selected, setSelected] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -122,7 +132,7 @@ export function MonthStrip({ nights, days, total }: { nights: StripNight[]; days
   return (
     <Section className="pt-8 md:pt-14">
       <div ref={sectionRef}>
-        <SectionHeading title="Este mes" action={{ href: "/agenda", label: `Agenda · ${total}` }} />
+        <SectionHeading title={title} action={{ href: "/agenda", label: `Agenda · ${total}` }} />
 
         <div
           className="relative -mx-4 sm:-mx-8"

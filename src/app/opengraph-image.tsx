@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
-import { SITE } from "@/content/site";
+import { getSite } from "@/lib/site";
 import { getNextEvent } from "@/lib/events";
 import { shortDate } from "@/lib/dates";
 
-export const alt = `${SITE.name} · ${SITE.tagline}`;
+// Next solo admite aquí un texto fijo (o un .alt.txt): no puede depender del sitio.
+export const alt = "Barullo · Fiesta de música urbana y cultura club en Galicia";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -23,7 +24,7 @@ async function loadFont() {
 }
 
 export default async function Image() {
-  const [font, next] = await Promise.all([loadFont(), getNextEvent()]);
+  const [font, next, site] = await Promise.all([loadFont(), getNextEvent(), getSite()]);
 
   return new ImageResponse(
     (
@@ -44,9 +45,11 @@ export default async function Image() {
         <div style={{ fontSize: 170, fontWeight: 800, letterSpacing: -6, lineHeight: 1 }}>
           BARULLO
         </div>
-        <div style={{ fontSize: 34, color: "#b9a8ff", marginTop: 18, textAlign: "center" }}>
-          {SITE.tagline}
-        </div>
+        {site.tagline && (
+          <div style={{ fontSize: 34, color: "#b9a8ff", marginTop: 18, textAlign: "center" }}>
+            {site.tagline}
+          </div>
+        )}
         {next && (
           <div
             style={{

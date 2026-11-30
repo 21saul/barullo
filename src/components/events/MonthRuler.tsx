@@ -1,6 +1,16 @@
-import { addDays, getDay, getDaysInMonth, isBefore, isSameMonth, startOfDay, startOfMonth } from "date-fns";
 import type { ClubEvent } from "@/content/events";
-import { isToday, monthYear, weekdayShort } from "@/lib/dates";
+import {
+  addSiteDays,
+  dayOfMonth,
+  daysInMonth,
+  isSameMonth,
+  isToday,
+  monthYear,
+  startOfSiteDay,
+  startOfSiteMonth,
+  weekdayIndex,
+  weekdayShort,
+} from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,23 +22,23 @@ import { cn } from "@/lib/utils";
  * lista. El primer y el último día llevan su número para situar la escala.
  */
 export function MonthRuler({ month, events, className }: { month: Date; events: ClubEvent[]; className?: string }) {
-  const first = startOfMonth(month);
-  const days = getDaysInMonth(month);
-  const today = startOfDay(new Date());
+  const first = startOfSiteMonth(month);
+  const days = daysInMonth(month);
+  const today = startOfSiteDay(new Date());
   const byDay = new Map<number, ClubEvent>();
   for (const e of events) {
-    if (isSameMonth(e.date, month) && !byDay.has(e.date.getDate())) byDay.set(e.date.getDate(), e);
+    if (isSameMonth(e.date, month) && !byDay.has(dayOfMonth(e.date))) byDay.set(dayOfMonth(e.date), e);
   }
 
   return (
     <ol aria-label={`Días de ${monthYear(month)}`} className={cn("flex items-end gap-[7px]", className)}>
       {Array.from({ length: days }, (_, i) => {
-        const d = addDays(first, i);
+        const d = addSiteDays(first, i);
         const n = i + 1;
-        const dow = getDay(d);
+        const dow = weekdayIndex(d);
         const club = dow >= 4 && dow <= 6;
         const night = byDay.get(n);
-        const past = isBefore(d, today);
+        const past = d.getTime() < today.getTime();
         const hoy = isToday(d);
         return (
           <li key={n} className="flex h-[34px] w-[7px] flex-col items-center justify-end gap-[3px]">

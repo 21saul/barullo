@@ -1,72 +1,74 @@
-import { EVENTS, type ClubEvent } from "@/content/events";
-import { monthKey } from "@/lib/dates";
+import "server-only";
+
+import { cache } from "react";
+import { apiEnabled } from "@/lib/api/client";
+import * as api from "@/lib/api/source";
+import * as local from "@/lib/local/events";
+import type { Album, ClubEvent } from "@/lib/types";
 
 /**
- * Capa de acceso a datos. Hoy lee del array demo de `src/content/events.ts`.
- * Para pasar a un CMS (Sanity, Payload...) basta con cambiar el cuerpo de
- * estas funciones por el fetch correspondiente: las vistas no se tocan.
+ * Noches y álbumes. Con BARULLO_API_URL salen de la API, que aplica las reglas de qué es próxima, pasada o álbum;
+ * sin ella, del contenido local.
+ *
+ * Las lecturas van envueltas en `cache` de React: dentro de un mismo render (armazón, página y metadatos) la misma
+ * llamada se hace una sola vez. El `fetch` de la API no se deduplica solo porque lleva un tiempo máximo.
  */
 
-const byDateAsc = (a: ClubEvent, b: ClubEvent) => a.date.getTime() - b.date.getTime();
-const byDateDesc = (a: ClubEvent, b: ClubEvent) => b.date.getTime() - a.date.getTime();
+const MONTH_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
+/** La forma de un slug en la API (minúsculas, números y guiones sueltos). */
+const EVENT_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const RESERVED_SLUGS = new Set(["months", "slugs"]);
 
-/** Un evento sigue siendo "próximo" hasta su hora de cierre, no hasta que empieza. */
-const isUpcoming = (e: ClubEvent) => e.endDate.getTime() >= Date.now();
+export const getUpcomingEvents = cache(async (limit?: number): Promise<ClubEvent[]> => {
+  return apiEnabled() ? api.upcomingEvents(limit) : local.upcomingEvents(limit);
+});
 
-export async function getUpcomingEvents(limit?: number): Promise<ClubEvent[]> {
-  const list = EVENTS.filter(isUpcoming).filter((e) => e.status !== "cancelado").sort(byDateAsc);
-  return limit ? list.slice(0, limit) : list;
-}
+export const getPastEvents = cache(async (limit?: number): Promise<ClubEvent[]> => {
+  return apiEnabled() ? api.pastEvents(limit) : local.pastEvents(limit);
+});
 
-export async function getPastEvents(limit?: number): Promise<ClubEvent[]> {
-  const list = EVENTS.filter((e) => !isUpcoming(e)).sort(byDateDesc);
-  return limit ? list.slice(0, limit) : list;
-}
-
-/** El evento que manda en la home: el próximo en el calendario. */
+/** La noche que manda en la home: la próxima en el calendario. */
 export async function getNextEvent(): Promise<ClubEvent | null> {
   return (await getUpcomingEvents(1))[0] ?? null;
 }
 
-/** Destacados para la home, excluyendo el que ya ocupa el hero. */
+/** Destacadas para la home, sin la que ya ocupa el héroe. */
 export async function getFeaturedEvents(excludeSlug?: string): Promise<ClubEvent[]> {
   const upcoming = await getUpcomingEvents();
   return upcoming.filter((e) => e.slug !== excludeSlug);
 }
 
-export async function getEventBySlug(slug: string): Promise<ClubEvent | null> {
-  return EVENTS.find((e) => e.slug === slug) ?? null;
-}
+/** Una noche con las fotos de su álbum; null si no existe. */
+export const getEventBySlug = cache(async (slug: string): Promise<ClubEvent | null> => {
+  // Lo que no tiene forma de slug no puede existir: no se pregunta a la API, que lo rechazaría con un 400 (y la web
+  // enseñaría un error en vez de un 404). `months` y `slugs` son rutas fijas de la API, no noches.
+  if (slug.length > 100 || !EVENT_SLUG.test(slug) || RESERVED_SLUGS.has(slug)) return null;
+  return apiEnabled() ? api.eventBySlug(slug) : local.eventBySlug(slug);
+});
 
-export async function getAllEventSlugs(): Promise<string[]> {
-  return EVENTS.map((e) => e.slug);
-}
+/** Todas las noches con su última modificación (null en el contenido local) y si ya pasaron. */
+export const getEventIndex = cache(async (): Promise<{ slug: string; updatedAt: Date | null; isPast: boolean }[]> => {
+  return apiEnabled() ? api.eventIndex() : local.eventIndex();
+});
 
-/** Eventos de un mes concreto. `key` en formato "2026-11". */
-export async function getEventsByMonth(key: string): Promise<ClubEvent[]> {
-  return EVENTS.filter((e) => monthKey(e.date) === key).sort(byDateAsc);
-}
+export const getAllEventSlugs = cache(async (): Promise<string[]> => {
+  return apiEnabled() ? api.eventSlugs() : local.eventSlugs();
+});
 
-/**
- * Meses con eventos próximos. Alimenta /agenda/[mes], que es donde se pesca
- * el long-tail: "eventos en Vigo noviembre", "discoteca vigo este sábado".
- */
-export async function getUpcomingMonths(): Promise<{ key: string; count: number }[]> {
-  const upcoming = await getUpcomingEvents();
-  const map = new Map<string, number>();
-  for (const e of upcoming) {
-    const k = monthKey(e.date);
-    map.set(k, (map.get(k) ?? 0) + 1);
-  }
-  return [...map.entries()].map(([key, count]) => ({ key, count })).sort((a, b) => a.key.localeCompare(b.key));
-}
+/** Noches de un mes. `key` en formato "2026-11"; otra cosa da []. */
+export const getEventsByMonth = cache(async (key: string): Promise<ClubEvent[]> => {
+  if (!MONTH_KEY.test(key)) return [];
+  return apiEnabled() ? api.eventsOfMonth(key) : local.eventsOfMonth(key);
+});
+
+/** Meses con noches próximas y cuántas hay en cada uno. */
+export const getUpcomingMonths = cache(async (): Promise<{ key: string; count: number }[]> => {
+  return apiEnabled() ? api.upcomingMonths() : local.upcomingMonths();
+});
 
 /** Fotos agrupadas por noche, de la más reciente a la más antigua. */
-export async function getGalleryAlbums(): Promise<{ event: ClubEvent; photos: string[] }[]> {
-  const past = await getPastEvents();
-  return past
-    .filter((event) => (event.gallery?.length ?? 0) > 0)
-    .map((event) => ({ event, photos: event.gallery ?? [] }));
-}
+export const getGalleryAlbums = cache(async (): Promise<Album[]> => {
+  return apiEnabled() ? api.albums() : local.albums();
+});
 
-export type { ClubEvent };
+export type { ClubEvent, Album };

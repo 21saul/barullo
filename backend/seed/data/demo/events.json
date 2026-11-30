@@ -1,0 +1,704 @@
+[
+  {
+    "slug": "barullo-sessions-hector-oaks",
+    "title": "Barullo Sessions: Héctor Oaks",
+    "tagline": "Seis horas de vinilo y nada más.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 0,
+      "days": 0,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 0,
+      "days": 1,
+      "time": "06:30"
+    },
+    "room": "Sala Principal",
+    "rama": null,
+    "status": "ultimas",
+    "minAge": 18,
+    "priceFrom": 15,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": true,
+    "description": [
+      "Héctor Oaks vuelve a Vigo para una sesión sin relevos: abre a las 00:30 y no suelta los platos hasta el cierre. Solo vinilo, como siempre.",
+      "Aforo reducido en Sala Principal. Las entradas anticipadas se agotaron en las dos ediciones anteriores, así que no lo dejes para la puerta."
+    ],
+    "lineup": [
+      {
+        "name": "Héctor Oaks",
+        "role": "all night long",
+        "isHeadliner": true
+      },
+      {
+        "name": "Nëro",
+        "role": "warm up",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Techno",
+      "Hard Groove"
+    ],
+    "flyer": {
+      "file": "demo/nave-techno.jpg",
+      "alt": "Nave industrial con luces estroboscópicas y público bailando"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "ruido-blanco-live",
+    "title": "Ruido Blanco · Live",
+    "tagline": "Directo de electrónica gallega con tres bandas.",
+    "kind": "directo",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 0,
+      "days": 1,
+      "time": "21:30"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 0,
+      "days": 2,
+      "time": "03:00"
+    },
+    "room": "Sala Principal",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 16,
+    "priceFrom": 12,
+    "ticketUrl": "https://dice.fm/",
+    "ticketProvider": "dice",
+    "featured": false,
+    "description": [
+      "Noche de directos con tres propuestas de la escena gallega. Puertas a las 21:30, primer pase a las 22:00.",
+      "Al acabar los conciertos la sala se reconvierte en club hasta las 03:00 con sesión de Chavasqueira."
+    ],
+    "lineup": [
+      {
+        "name": "Ruido Blanco",
+        "role": "live",
+        "isHeadliner": true
+      },
+      {
+        "name": "Marea Baixa",
+        "role": "live",
+        "isHeadliner": false
+      },
+      {
+        "name": "Chavasqueira",
+        "role": "dj set",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Post-punk",
+      "Electrónica"
+    ],
+    "flyer": {
+      "file": "demo/banda-directo.jpg",
+      "alt": "Banda tocando en directo sobre el escenario"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "sotano-afrohouse",
+    "title": "Sótano: Afrohouse",
+    "tagline": "Amapiano, afrobeat y percusión en directo.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 1,
+      "days": -1,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 1,
+      "days": 0,
+      "time": "05:30"
+    },
+    "room": "Sótano",
+    "rama": null,
+    "status": "gratis",
+    "minAge": 18,
+    "priceFrom": 0,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": false,
+    "description": [
+      "Los jueves el Sótano cambia de ritmo. Afrohouse, amapiano y afrobeat con percusión en directo sobre la cabina.",
+      "Entrada libre hasta la 01:30 apuntándote en lista. Después, 8 € con consumición."
+    ],
+    "lineup": [
+      {
+        "name": "Dama Kosi",
+        "role": null,
+        "isHeadliner": true
+      },
+      {
+        "name": "Lema",
+        "role": "b2b",
+        "isHeadliner": false
+      },
+      {
+        "name": "Tamborada",
+        "role": "percusión en vivo",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Afrohouse",
+      "Amapiano"
+    ],
+    "flyer": {
+      "file": "demo/multitud-violeta.jpg",
+      "alt": "Público bailando bajo luces violetas"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "barullo-x-mondo-takeover",
+    "title": "Barullo x Mondo · Takeover",
+    "tagline": "Dos salas, dos clubes, una noche.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 1,
+      "days": 0,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 1,
+      "days": 1,
+      "time": "06:30"
+    },
+    "room": "Sala Principal + Sótano",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 18,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": true,
+    "description": [
+      "Intercambio de residentes con Mondo. Ellos traen cabina a la Sala Principal, nosotros abrimos el Sótano con los nuestros.",
+      "Dos espacios funcionando en paralelo toda la noche, con acceso libre entre salas."
+    ],
+    "lineup": [
+      {
+        "name": "Paula Tape",
+        "role": null,
+        "isHeadliner": true
+      },
+      {
+        "name": "Oni Ayhun",
+        "role": "b2b",
+        "isHeadliner": true
+      },
+      {
+        "name": "Residentes Barullo",
+        "role": "sótano",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "House",
+      "Electro"
+    ],
+    "flyer": {
+      "file": "demo/laseres.jpg",
+      "alt": "Lásers de colores sobre una multitud en un club"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "madrugada-dub",
+    "title": "Madrugada Dub",
+    "tagline": "Sound system, bajo profundo y humo.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 1,
+      "days": 1,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 1,
+      "days": 2,
+      "time": "06:30"
+    },
+    "room": "Sótano",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 10,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": false,
+    "description": [
+      "Montamos sound system propio en el Sótano. Dub, jungle y todo lo que pida subgraves hasta el cierre."
+    ],
+    "lineup": [
+      {
+        "name": "Kalakuta Sound",
+        "role": "sound system",
+        "isHeadliner": true
+      },
+      {
+        "name": "Selecta Moa",
+        "role": null,
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Dub",
+      "Dubstep",
+      "Jungle"
+    ],
+    "flyer": {
+      "file": "demo/humo-manos.jpg",
+      "alt": "Persona con los brazos en alto entre humo y luces"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "showcase-sello-ria",
+    "title": "Showcase: Sello Ría",
+    "tagline": "El sello vigués presenta su catálogo al completo.",
+    "kind": "showcase",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 2,
+      "days": 0,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 2,
+      "days": 1,
+      "time": "06:00"
+    },
+    "room": "Sala Principal",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 12,
+    "ticketUrl": "https://dice.fm/",
+    "ticketProvider": "dice",
+    "featured": false,
+    "description": [
+      "Ría Rec. cumple cinco años y lo celebra en casa con todo su roster sobre la cabina."
+    ],
+    "lineup": [
+      {
+        "name": "Ría Rec.",
+        "role": "label showcase",
+        "isHeadliner": true
+      },
+      {
+        "name": "Antela",
+        "role": "live",
+        "isHeadliner": false
+      },
+      {
+        "name": "Cíes",
+        "role": "dj set",
+        "isHeadliner": false
+      },
+      {
+        "name": "Mar de Fóra",
+        "role": "dj set",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Electro",
+      "Breakbeat"
+    ],
+    "flyer": {
+      "file": "demo/mesa-dj.jpg",
+      "alt": "Primer plano de unas manos mezclando en una mesa de DJ"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "nochevieja-barullo",
+    "title": "Fin de Año en Barullo",
+    "tagline": "Las dos salas abiertas y los residentes hasta las siete.",
+    "kind": "club",
+    "starts": {
+      "anchor": "nye",
+      "weeks": 0,
+      "days": 0,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "nye",
+      "weeks": 0,
+      "days": 1,
+      "time": "07:00"
+    },
+    "room": "Sala Principal + Sótano",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 25,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": true,
+    "description": [
+      "La noche más larga del año con las dos salas abiertas y los residentes repartidos entre la Sala Principal y el Sótano.",
+      "El invitado se anuncia a primeros de diciembre. Las anticipadas tienen precio fijo hasta entonces."
+    ],
+    "lineup": [
+      {
+        "name": "Residentes Barullo",
+        "role": "all night",
+        "isHeadliner": true
+      },
+      {
+        "name": "Invitado por anunciar",
+        "role": null,
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "House",
+      "Techno",
+      "Hits"
+    ],
+    "flyer": {
+      "file": "demo/confeti-noche.jpg",
+      "alt": "Confeti cayendo sobre el público de un concierto nocturno"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "residentes-b2b",
+    "title": "Residentes: B2B",
+    "tagline": "Los cuatro residentes, por parejas y sin horario.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 2,
+      "days": 1,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 2,
+      "days": 2,
+      "time": "06:30"
+    },
+    "room": "Sala Principal",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 10,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": false,
+    "description": [
+      "Una vez al trimestre la cabina es solo de la casa. Los cuatro residentes se emparejan por sorteo y se van turnando hasta el cierre."
+    ],
+    "lineup": [
+      {
+        "name": "Nëro",
+        "role": "b2b",
+        "isHeadliner": true
+      },
+      {
+        "name": "Lúa Vidal",
+        "role": "b2b",
+        "isHeadliner": true
+      },
+      {
+        "name": "Dama Kosi",
+        "role": "b2b",
+        "isHeadliner": false
+      },
+      {
+        "name": "Selecta Moa",
+        "role": "b2b",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Techno",
+      "Electro"
+    ],
+    "flyer": {
+      "file": "demo/commons/cabina-10.jpg",
+      "alt": "Cabina de DJ con controladora y luces de sala"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "breaks-electro-jueves",
+    "title": "Jueves de Breaks",
+    "tagline": "Electro, breakbeat y bajos rotos en el Sótano.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 3,
+      "days": -1,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 3,
+      "days": 0,
+      "time": "05:30"
+    },
+    "room": "Sótano",
+    "rama": null,
+    "status": "gratis",
+    "minAge": 18,
+    "priceFrom": 0,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": false,
+    "description": [
+      "Jueves de entrada libre con lista. Electro y breakbeat de la escena local, con directo de Antela a la 01:00."
+    ],
+    "lineup": [
+      {
+        "name": "Cíes",
+        "role": null,
+        "isHeadliner": true
+      },
+      {
+        "name": "Antela",
+        "role": "live",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Breakbeat",
+      "Electro"
+    ],
+    "flyer": {
+      "file": "demo/commons/sala-06.jpg",
+      "alt": "Focos de colores y humo sobre la pista"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "lunar-drum-and-bass",
+    "title": "Lunar · Drum & Bass",
+    "tagline": "174 bpm hasta que salga el sol.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 3,
+      "days": 0,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 3,
+      "days": 1,
+      "time": "06:30"
+    },
+    "room": "Sala Principal",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 14,
+    "ticketUrl": "https://dice.fm/",
+    "ticketProvider": "dice",
+    "featured": false,
+    "description": [
+      "Lunar trae su noche de drum & bass a Barullo con sistema de sonido reforzado en la Sala Principal."
+    ],
+    "lineup": [
+      {
+        "name": "Kessler",
+        "role": null,
+        "isHeadliner": true
+      },
+      {
+        "name": "Bruma",
+        "role": "mc",
+        "isHeadliner": false
+      },
+      {
+        "name": "Selecta Moa",
+        "role": "warm up",
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Drum & Bass",
+      "Jungle"
+    ],
+    "flyer": {
+      "file": "demo/commons/pista-02.jpg",
+      "alt": "Pista a oscuras con un foco azul sobre el público"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "vinilo-selector",
+    "title": "Selector: solo vinilo",
+    "tagline": "Cuatro horas de discos de la colección del invitado.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 3,
+      "days": 1,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 3,
+      "days": 2,
+      "time": "05:00"
+    },
+    "room": "Sótano",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 8,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": false,
+    "description": [
+      "Formato íntimo en el Sótano: una sola persona, una maleta de discos y nada de pantallas."
+    ],
+    "lineup": [
+      {
+        "name": "Marta Toxo",
+        "role": "selector",
+        "isHeadliner": true
+      }
+    ],
+    "genres": [
+      "Disco",
+      "House"
+    ],
+    "flyer": {
+      "file": "demo/commons/platos-07.jpg",
+      "alt": "Brazo de un tocadiscos sobre un vinilo girando"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "afterwork-terraza-invierno",
+    "title": "Terraza de invierno",
+    "tagline": "Sesión de tarde con mantas y estufas.",
+    "kind": "club",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 5,
+      "days": 1,
+      "time": "18:00"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 5,
+      "days": 1,
+      "time": "23:30"
+    },
+    "room": "Terraza",
+    "rama": null,
+    "status": "gratis",
+    "minAge": 18,
+    "priceFrom": 0,
+    "ticketUrl": "https://www.fourvenues.com/",
+    "ticketProvider": "fourvenues",
+    "featured": false,
+    "description": [
+      "Abrimos la terraza en enero con estufas, mantas y una sesión de tarde para empezar el año despacio."
+    ],
+    "lineup": [
+      {
+        "name": "Sunset Crew",
+        "role": null,
+        "isHeadliner": true
+      },
+      {
+        "name": "Lúa Vidal",
+        "role": null,
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Balearic",
+      "Disco"
+    ],
+    "flyer": {
+      "file": "demo/commons/platos-01.jpg",
+      "alt": "Vinilo de color girando en un tocadiscos"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "noche-electronica-gallega",
+    "title": "Electrónica gallega",
+    "tagline": "Seis proyectos de aquí, dos salas.",
+    "kind": "showcase",
+    "starts": {
+      "anchor": "friday",
+      "weeks": 6,
+      "days": 0,
+      "time": "23:59"
+    },
+    "ends": {
+      "anchor": "friday",
+      "weeks": 6,
+      "days": 1,
+      "time": "06:30"
+    },
+    "room": "Sala Principal + Sótano",
+    "rama": null,
+    "status": "anunciado",
+    "minAge": 18,
+    "priceFrom": 12,
+    "ticketUrl": "https://dice.fm/",
+    "ticketProvider": "dice",
+    "featured": false,
+    "description": [
+      "Una noche dedicada a la electrónica hecha en Galicia, con directos en la Sala Principal y DJs en el Sótano."
+    ],
+    "lineup": [
+      {
+        "name": "Antela",
+        "role": "live",
+        "isHeadliner": true
+      },
+      {
+        "name": "Ruido Blanco",
+        "role": "dj set",
+        "isHeadliner": true
+      },
+      {
+        "name": "Mar de Fóra",
+        "role": null,
+        "isHeadliner": false
+      },
+      {
+        "name": "Cíes",
+        "role": null,
+        "isHeadliner": false
+      }
+    ],
+    "genres": [
+      "Electrónica",
+      "Techno"
+    ],
+    "flyer": {
+      "file": "demo/commons/sala-01.jpg",
+      "alt": "Escenario con láseres verdes sobre el público"
+    },
+    "gallery": []
+  }
+]

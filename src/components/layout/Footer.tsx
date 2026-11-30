@@ -1,28 +1,23 @@
 import Link from "next/link";
-import { SITE, FOOTER_NAV } from "@/content/site";
 import { Newsletter } from "@/components/home/Newsletter";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { BrandIcon, type BrandName } from "@/components/ui/BrandIcon";
 import { Emblem } from "@/components/brand/Emblem";
 import { Stamp } from "@/components/brand/Stamp";
+import { yearOf } from "@/lib/dates";
+import { getSite } from "@/lib/site";
+import type { NavLink, Site } from "@/lib/types";
 
-const SOCIALS: { href: string; label: string; icon: BrandName }[] = [
-  { href: SITE.socials.instagram, label: "Instagram", icon: "Instagram" },
-  { href: SITE.socials.tiktok, label: "TikTok", icon: "TikTok" },
-  { href: SITE.socials.soundcloud, label: "SoundCloud", icon: "SoundCloud" },
-  { href: SITE.socials.spotify, label: "Spotify", icon: "Spotify" },
-];
+type Social = { href: string; label: string; icon: BrandName };
+type Info = { icon: IconName; label: string; value: string; href?: string };
 
-/**
- * Lo práctico, con su icono. Sin dirección ni «cómo llegar»: Barullo es un
- * club, no una discoteca, y el sitio de cada noche va en la ficha del evento.
- */
-const INFO: { icon: IconName; label: string; value: string; href?: string }[] = [
-  { icon: "ShieldCheck", label: "Acceso", value: `Mayores de ${SITE.minAge}, con DNI` },
-  { icon: "Mail", label: "Correo", value: SITE.email, href: `mailto:${SITE.email}` },
-];
-
-const LEGAL = [...FOOTER_NAV.Legal, { href: "/legal/creditos", label: "Créditos de fotos" }];
+/** Las redes del pie, en este orden; la que no esté activa en el sitio no sale. */
+const SOCIALS = [
+  { network: "instagram", label: "Instagram", icon: "Instagram" },
+  { network: "tiktok", label: "TikTok", icon: "TikTok" },
+  { network: "soundcloud", label: "SoundCloud", icon: "SoundCloud" },
+  { network: "spotify", label: "Spotify", icon: "Spotify" },
+] as const;
 
 /**
  * Pie «banda roja»: el boletín en rojo con la medalla, y debajo sólo lo
@@ -32,7 +27,22 @@ const LEGAL = [...FOOTER_NAV.Legal, { href: "/legal/creditos", label: "Créditos
  * Móvil y ordenador son dos maquetas distintas que comparten piezas; el CSS
  * enseña una u otra según el ancho de pantalla (`lg`), sin JS.
  */
-export function Footer() {
+export async function Footer() {
+  const site = await getSite();
+  const socials: Social[] = SOCIALS.flatMap(({ network, label, icon }) => {
+    const href = site.socials[network];
+    return href ? [{ href, label, icon }] : [];
+  });
+  /**
+   * Lo práctico, con su icono. Sin dirección ni «cómo llegar»: Barullo es un
+   * club, no una discoteca, y el sitio de cada noche va en la ficha del evento.
+   */
+  const info: Info[] = [
+    ...(site.minAge === null ? [] : [{ icon: "ShieldCheck", label: "Acceso", value: `Mayores de ${site.minAge}, con DNI` } satisfies Info]),
+    ...(site.email ? [{ icon: "Mail", label: "Correo", value: site.email, href: `mailto:${site.email}` } satisfies Info] : []),
+  ];
+  const legal = site.nav["footer-legal"];
+
   return (
     <footer className="px-2 pb-2 sm:px-4 sm:pb-4">
       <div className="mx-auto w-full max-w-[90rem] 3xl:max-w-[110rem] overflow-hidden rounded-lg bg-coal ring-1 ring-rule">
@@ -41,19 +51,27 @@ export function Footer() {
         {/* Móvil y tableta: todo en columna, centrado y a todo el ancho. */}
         <div className="flex flex-col gap-6 px-4 pb-6 pt-8 sm:px-8 lg:hidden">
           <Stamps className="justify-center" />
-          <ul className="divide-y divide-rule rounded-md bg-slate px-4">
-            {INFO.map((i) => (
-              <InfoItem key={i.label} item={i} className="py-3.5" />
-            ))}
-          </ul>
-          <ul className="grid grid-cols-4 gap-2">
-            {SOCIALS.map((s) => (
-              <SocialLink key={s.label} social={s} className="h-12" />
-            ))}
-          </ul>
+          {info.length > 0 && (
+            <ul className="divide-y divide-rule rounded-md bg-slate px-4">
+              {info.map((i) => (
+                <InfoItem key={i.label} item={i} className="py-3.5" />
+              ))}
+            </ul>
+          )}
+          {socials.length > 0 && (
+            // Cuatro redes, cuatro columnas. Si en los ajustes se desactiva alguna, las que queden se reparten el ancho.
+            <ul
+              className="grid grid-cols-4 gap-2"
+              style={socials.length === 4 ? undefined : { gridTemplateColumns: `repeat(${socials.length}, minmax(0, 1fr))` }}
+            >
+              {socials.map((s) => (
+                <SocialLink key={s.label} social={s} className="h-12" />
+              ))}
+            </ul>
+          )}
           <div className="border-t border-rule pt-5 text-center text-sm font-semibold text-ash">
-            <LegalLinks className="justify-center" />
-            <Copyright className="mt-3" />
+            <LegalLinks links={legal} className="justify-center" />
+            <Copyright site={site} className="mt-3" />
           </div>
         </div>
 
@@ -62,19 +80,19 @@ export function Footer() {
           <div className="flex items-center gap-12 py-10">
             <Stamps />
             <ul className="mr-auto flex gap-12">
-              {INFO.map((i) => (
+              {info.map((i) => (
                 <InfoItem key={i.label} item={i} />
               ))}
             </ul>
             <ul className="flex gap-2">
-              {SOCIALS.map((s) => (
+              {socials.map((s) => (
                 <SocialLink key={s.label} social={s} className="size-12" />
               ))}
             </ul>
           </div>
           <div className="flex items-center justify-between border-t border-rule py-6 text-sm font-semibold text-ash">
-            <Copyright />
-            <LegalLinks />
+            <Copyright site={site} />
+            <LegalLinks links={legal} />
           </div>
         </div>
       </div>
@@ -82,7 +100,7 @@ export function Footer() {
   );
 }
 
-function InfoItem({ item: i, className = "" }: { item: (typeof INFO)[number]; className?: string }) {
+function InfoItem({ item: i, className = "" }: { item: Info; className?: string }) {
   return (
     <li className={`flex items-center gap-3.5 ${className}`}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-void text-acid lg:bg-slate">
@@ -102,7 +120,7 @@ function InfoItem({ item: i, className = "" }: { item: (typeof INFO)[number]; cl
   );
 }
 
-function SocialLink({ social: s, className }: { social: (typeof SOCIALS)[number]; className: string }) {
+function SocialLink({ social: s, className }: { social: Social; className: string }) {
   return (
     <li>
       <a
@@ -118,10 +136,10 @@ function SocialLink({ social: s, className }: { social: (typeof SOCIALS)[number]
   );
 }
 
-function LegalLinks({ className = "" }: { className?: string }) {
+function LegalLinks({ links, className = "" }: { links: NavLink[]; className?: string }) {
   return (
     <ul className={`flex flex-wrap gap-x-5 gap-y-1 ${className}`}>
-      {LEGAL.map((link) => (
+      {links.map((link) => (
         <li key={link.href}>
           <Link href={link.href} className="inline-flex min-h-9 items-center hover:text-milk">
             {link.label}
@@ -132,10 +150,11 @@ function LegalLinks({ className = "" }: { className?: string }) {
   );
 }
 
-function Copyright({ className = "" }: { className?: string }) {
+function Copyright({ site, className = "" }: { site: Pick<Site, "legalName" | "city">; className?: string }) {
   return (
     <p className={className}>
-      © {new Date().getFullYear()} {SITE.legalName}, {SITE.city}.
+      © {yearOf(new Date())} {site.legalName}
+      {site.city ? `, ${site.city}` : ""}.
     </p>
   );
 }

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
-import { SITE } from "@/content/site";
+import { getSite } from "@/lib/site";
+import { getPage, sectionOf } from "@/lib/pages";
 import { AGENDA_CABINA, AGENDA_HERO } from "@/content/heroes";
 import { getUpcomingEvents, getUpcomingMonths, getGalleryAlbums } from "@/lib/events";
 import { filterCounts } from "@/lib/agenda";
-import { shortDate, isToday } from "@/lib/dates";
+import { shortDate, isToday, weekdayDay } from "@/lib/dates";
 import { itemListJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 import { EventList } from "@/components/events/EventRow";
 import { NextNightCard } from "@/components/events/NextNightCard";
@@ -16,17 +15,23 @@ import { Section } from "@/components/ui/Section";
 import { PageHero, HeroLink } from "@/components/ui/PageHero";
 import { StillHero } from "@/components/ui/StillHero";
 
-export const metadata: Metadata = {
-  title: "Agenda de eventos",
-  description:
-    "Todos los conciertos y sesiones de Barullo en Vigo: fechas, line-up, horarios, precios y entradas. Agenda actualizada cada semana.",
-  alternates: { canonical: "/agenda" },
-  openGraph: {
-    title: "Agenda de eventos · Barullo Vigo",
-    description: "Todos los conciertos y sesiones de Barullo en Vigo.",
-    url: "/agenda",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPage("agenda");
+  const og = page.seo.ogImage;
+  return {
+    title: page.seo.title ?? "Agenda de eventos",
+    description:
+      page.seo.description ??
+      "Todos los conciertos y sesiones de Barullo en Vigo: fechas, line-up, horarios, precios y entradas. Agenda actualizada cada semana.",
+    alternates: { canonical: "/agenda" },
+    openGraph: {
+      title: page.seo.ogTitle ?? "Agenda de eventos · Barullo Vigo",
+      description: page.seo.ogDescription ?? "Todos los conciertos y sesiones de Barullo en Vigo.",
+      url: "/agenda",
+      ...(og ? { images: [{ url: og.src, width: og.width, height: og.height, alt: og.alt }] } : {}),
+    },
+  };
+}
 
 export const revalidate = 1800;
 
@@ -39,20 +44,27 @@ export const revalidate = 1800;
  * La lista entera viaja en el HTML; los filtros sólo esconden.
  */
 export default async function AgendaPage() {
-  const upcoming = await getUpcomingEvents();
-  const months = await getUpcomingMonths();
-  const albums = (await getGalleryAlbums()).slice(0, 6);
+  const [upcoming, months, allAlbums, site, page] = await Promise.all([
+    getUpcomingEvents(),
+    getUpcomingMonths(),
+    getGalleryAlbums(),
+    getSite(),
+    getPage("agenda"),
+  ]);
+  const albums = allAlbums.slice(0, 6);
+  const instagram = site.socials.instagram;
+  const yaSono = sectionOf(page, "ya-sono");
   const next = upcoming[0];
   const cabina = AGENDA_CABINA.ready;
 
   return (
     <>
-      <JsonLd data={itemListJsonLd(upcoming)} />
+      <JsonLd data={itemListJsonLd(upcoming, site)} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Inicio", href: "/" },
           { name: "Agenda", href: "/agenda" },
-        ])}
+        ], site)}
       />
 
       <PageHero
@@ -60,15 +72,15 @@ export default async function AgendaPage() {
         scene={cabina ? <StillHero backdrop={AGENDA_CABINA} /> : undefined}
         compact={cabina}
         alt={cabina ? AGENDA_CABINA.alt : "Los carteles de las próximas noches de Barullo pegados en una pared, bajo el neón rojo del club"}
-        eyebrow={`${SITE.city} · jueves a sábado`}
-        title="Agenda"
+        eyebrow={page.hero.eyebrow ?? (site.city ? `${site.city} · jueves a sábado` : "Jueves a sábado")}
+        title={page.hero.title ?? "Agenda"}
         lead={
           <p>
             {upcoming.length} noches por delante en Barullo.
             {next && (
               <>
                 {" "}
-                La próxima, {isToday(next.date) ? "hoy" : `el ${format(next.date, "EEEE d", { locale: es })}`}: {next.title}.
+                La próxima, {isToday(next.date) ? "hoy" : `el ${weekdayDay(next.date)}`}: {next.title}.
               </>
             )}
           </p>
@@ -84,7 +96,7 @@ export default async function AgendaPage() {
         <Section className="pb-0 pt-8 md:pt-12">
           <p className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-wider text-acid">
             <span aria-hidden="true" className="size-2 rounded-full bg-acid animate-pulse-dot" />
-            Próxima noche
+            {sectionOf(page, "proxima-noche").eyebrow ?? "Próxima noche"}
             <span className="font-extrabold normal-case tracking-normal text-dust">
               · {isToday(next.date) ? "hoy" : shortDate(next.date)}
             </span>
@@ -96,11 +108,17 @@ export default async function AgendaPage() {
       <Section className="pt-8 md:pt-12" id="noches">
         {upcoming.length === 0 ? (
           <p className="text-ash">
-            No hay fechas publicadas ahora mismo. Síguenos en{" "}
-            <a href={SITE.socials.instagram} className="text-acid underline">
-              Instagram
-            </a>{" "}
-            para enterarte de los próximos anuncios.
+            No hay fechas publicadas ahora mismo.
+            {instagram && (
+              <>
+                {" "}
+                Síguenos en{" "}
+                <a href={instagram} className="text-acid underline">
+                  Instagram
+                </a>{" "}
+                para enterarte de los próximos anuncios.
+              </>
+            )}
           </p>
         ) : (
           <AgendaFilters
@@ -112,7 +130,11 @@ export default async function AgendaPage() {
         )}
       </Section>
 
-      <PastNights albums={albums} />
+      <PastNights
+        albums={albums}
+        title={yaSono.title ?? undefined}
+        description={yaSono.text ?? undefined}
+      />
     </>
   );
 }

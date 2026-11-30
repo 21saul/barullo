@@ -1,0 +1,487 @@
+[
+  {
+    "key": "home",
+    "seoTitle": "Barullo · Club de música en Vigo",
+    "seoDescription": "Agenda, entradas y fotos de Barullo Club, fiesta de música urbana y cultura club en Vigo y Galicia.",
+    "ogTitle": null,
+    "ogDescription": null,
+    "heroEyebrow": null,
+    "heroTitle": null,
+    "heroLead": null,
+    "heroLeadLang": null,
+    "heroAlt": null,
+    "blocks": {
+      "secciones": [
+        {
+          "key": "este-mes",
+          "eyebrow": null,
+          "title": "Este mes",
+          "text": null
+        },
+        {
+          "key": "noches-pasadas",
+          "eyebrow": null,
+          "title": "Noches pasadas",
+          "text": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "agenda",
+    "seoTitle": "Agenda de eventos",
+    "seoDescription": "Todos los conciertos y sesiones de Barullo en Vigo: fechas, line-up, horarios, precios y entradas. Agenda actualizada cada semana.",
+    "ogTitle": "Agenda de eventos · Barullo Vigo",
+    "ogDescription": "Todos los conciertos y sesiones de Barullo en Vigo.",
+    "heroEyebrow": "Vigo · jueves a sábado",
+    "heroTitle": "Agenda",
+    "heroLead": null,
+    "heroLeadLang": null,
+    "heroAlt": null,
+    "blocks": {
+      "secciones": [
+        {
+          "key": "proxima-noche",
+          "eyebrow": "Próxima noche",
+          "title": null,
+          "text": null
+        },
+        {
+          "key": "ya-sono",
+          "eyebrow": null,
+          "title": "Ya sonó",
+          "text": "Las últimas noches del club. Las fotos de cada una están en la galería."
+        }
+      ]
+    }
+  },
+  {
+    "key": "galeria",
+    "seoTitle": "Galería",
+    "seoDescription": "Fotos de las noches en Barullo, Vigo: sesiones, conciertos y aniversarios. Un álbum por noche.",
+    "ogTitle": "Galería · Barullo Vigo",
+    "ogDescription": null,
+    "heroEyebrow": null,
+    "heroTitle": "Galería",
+    "heroLead": "Busca tu noche y encuéntrate. Las fotos salen el lunes después de cada fiesta.",
+    "heroLeadLang": null,
+    "heroAlt": null,
+    "blocks": {
+      "secciones": [
+        {
+          "key": "indice-de-noches",
+          "eyebrow": null,
+          "title": "Índice de noches",
+          "text": "Cada noche tiene su álbum. Baja y elige la tuya."
+        },
+        {
+          "key": "todas-las-fotos",
+          "eyebrow": "Encuéntrate",
+          "title": "Todas las fotos",
+          "text": "Toca una foto para verla en grande, pasar con el dedo y guardarla."
+        },
+        {
+          "key": "sales-en-alguna",
+          "eyebrow": null,
+          "title": "¿Sales en alguna?",
+          "text": "Guárdala y etiquétanos en Instagram. Las fotos de cada noche salen el lunes siguiente."
+        }
+      ]
+    }
+  },
+  {
+    "key": "club",
+    "seoTitle": "El club",
+    "seoDescription": "Barullo Club é unha festa nacida da música urbana española, feita de maneira independente e artesanal en Galicia: novos sons, talento emerxente e unha pista segura e inclusiva.",
+    "ogTitle": "El club · Barullo",
+    "ogDescription": null,
+    "heroEyebrow": "Barullo Club · Galicia",
+    "heroTitle": "El club",
+    "heroLead": "Barullo non nace para seguir tendencias. Nace para crear experiencias e descubrir novos camiños dentro da cultura club en Galicia.",
+    "heroLeadLang": "gl",
+    "heroAlt": null,
+    "blocks": {
+      "frase": [
+        {
+          "text": "Música feita para conectar coa *pista*.",
+          "lang": "gl"
+        }
+      ],
+      "valores": [
+        {
+          "title": "Raíces urbanas",
+          "text": "Nacimos de la música urbana española y vamos más allá: de lo urbano a lo electrónico y lo experimental."
+        },
+        {
+          "title": "Hecho a mano",
+          "text": "Un proyecto independiente y artesanal, lejos de las fórmulas repetidas."
+        },
+        {
+          "title": "Talento emergente",
+          "text": "Damos sitio a lo nuevo y a lo arriesgado: a quien empieza y suena distinto."
+        },
+        {
+          "title": "Pista segura",
+          "text": "Un sitio seguro, inclusivo y respetuoso, donde cada cual baila como quiere."
+        }
+      ],
+      "carrete": [
+        {
+          "media": "fotos/2025-09-05/07.jpg",
+          "title": "La pista"
+        },
+        {
+          "media": "fotos/2025-07-18/16.jpg",
+          "title": "La cabina"
+        },
+        {
+          "media": "fotos/2025-11-07/02.jpg",
+          "title": "Bajo el neón"
+        },
+        {
+          "media": "fotos/2025-07-18/03.jpg",
+          "title": "Focos"
+        },
+        {
+          "media": "fotos/2025-09-05/02.jpg",
+          "title": "Sin prejuicios"
+        },
+        {
+          "media": "fotos/2025-11-07/03.jpg",
+          "title": "Sonidos nuevos"
+        },
+        {
+          "media": "fotos/2025-07-18/15.jpg",
+          "title": "Manos arriba"
+        },
+        {
+          "media": "fotos/2025-10-10/11.jpg",
+          "title": "Los de siempre"
+        }
+      ],
+      "manifiesto": [
+        {
+          "text": "Barullo Club é unha festa nacida da música urbana española, un movemento que experimentou un enorme crecemento nos últimos anos e que marcou a toda unha xeración. Con todo, a súa masificación e ultracomercialización fixeron que moitas propostas acabasen perdendo parte da súa identidade, repetindo fórmulas e afastándose da espontaneidade e a frescura que a caracterizaban nos seus inicios.\n\nNese contexto nace Barullo. Un proxecto construído de maneira totalmente independente e artesanal, impulsado pola necesidade de descubrir novos sons e de recuperar a emoción de escoitar música que sorprenda. Cansos da monotonía e das tendencias repetidas ata a saciedade, buscamos explorar territorios diferentes, revisitar sons do pasado e dar espazo a propostas que, independentemente da súa etiqueta, compartan unha mesma esencia: música feita para conectar coa pista.\n\nAínda que as nosas raíces están na música urbana, Barullo vai máis alá dese concepto. O noso interese está en todas aquelas sonoridades que achegan personalidade, enerxía e autenticidade á experiencia do club, desde influencias urbanas ata propostas máis electrónicas e experimentais.\n\nO noso obxectivo é levar esta visión por toda Galicia, creando festas que conecten cidades, escenas e persoas arredor dunha mesma paixón pola música. Apostamos polo talento emerxente, polas propostas arriscadas e pola creación dunha comunidade que valore a cultura, a creatividade e a liberdade de expresión por enriba das modas do momento.\n\nEntendemos a noite como un espazo de encontro, expresión e descubrimento. Por iso traballamos para que cada evento sexa un lugar seguro, inclusivo e respectuoso para todas as persoas, onde a música sexa a protagonista e onde cada quen poida sentirse libre de participar, bailar e expresarse sen prexuízos.",
+          "lang": "gl"
+        }
+      ],
+      "puentes": [
+        {
+          "title": "Agenda",
+          "href": "/agenda",
+          "media": "fotos/2025-10-10/19.jpg"
+        },
+        {
+          "title": "Galería",
+          "href": "/galeria",
+          "media": "fotos/2025-09-05/05.jpg"
+        }
+      ],
+      "secciones": [
+        {
+          "key": "del-manifiesto",
+          "eyebrow": "Del manifiesto",
+          "title": null,
+          "text": null
+        },
+        {
+          "key": "valores",
+          "eyebrow": "Lo que nos mueve",
+          "title": "Cuatro ideas, una pista",
+          "text": null
+        },
+        {
+          "key": "carrete",
+          "eyebrow": "Fotos reales",
+          "title": "Así es una noche",
+          "text": "Nuestras noches, con la gente que viene. Hay muchas más en la galería."
+        },
+        {
+          "key": "manifiesto",
+          "eyebrow": "Quiénes somos",
+          "title": "Manifesto",
+          "text": "Escrito en gallego por el colectivo."
+        },
+        {
+          "key": "puentes",
+          "eyebrow": null,
+          "title": "Sigue por aquí",
+          "text": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "contacto",
+    "seoTitle": "Contacto",
+    "seoDescription": "Contacto de Barullo, club de música en Vigo: booking, propuestas de noches, prensa y dudas generales.",
+    "ogTitle": "Contacto · Barullo Vigo",
+    "ogDescription": null,
+    "heroEyebrow": "Booking · propuestas · prensa",
+    "heroTitle": "Contacto",
+    "heroLead": "Escríbenos a quien toque y te contestamos en un par de días.",
+    "heroLeadLang": null,
+    "heroAlt": null,
+    "blocks": {
+      "vias": [
+        {
+          "key": "booking",
+          "icon": "Headphones",
+          "title": "Booking",
+          "text": "Artistas y agencias. Manda enlaces a tu música, no archivos.",
+          "href": null,
+          "ctaLabel": null
+        },
+        {
+          "key": "propon",
+          "icon": "Megaphone",
+          "title": "Propón una noche",
+          "text": "Colectivos y sellos con una fiesta que encaje en el club.",
+          "href": "/eventos-privados",
+          "ctaLabel": "Ver cómo funciona"
+        },
+        {
+          "key": "general",
+          "icon": "Mail",
+          "title": "General y prensa",
+          "text": "Dudas, acreditaciones, objetos perdidos y todo lo demás.",
+          "href": null,
+          "ctaLabel": null
+        }
+      ],
+      "asuntos": [
+        {
+          "title": "Información general"
+        },
+        {
+          "title": "Entradas"
+        },
+        {
+          "title": "Booking / propuesta artística"
+        },
+        {
+          "title": "Prensa y colaboraciones"
+        },
+        {
+          "title": "Objetos perdidos"
+        },
+        {
+          "title": "Trabajar con nosotros"
+        }
+      ],
+      "secciones": [
+        {
+          "key": "o-dejanos-un-mensaje",
+          "eyebrow": null,
+          "title": "O déjanos un mensaje",
+          "text": "Elige el asunto y llegará a la persona que lo lleva. Respondemos en 24 a 48 horas laborables."
+        }
+      ]
+    }
+  },
+  {
+    "key": "entradas",
+    "seoTitle": "Entradas",
+    "seoDescription": "Cómo comprar entradas para Barullo en Vigo: preventa online, listas de invitados, precios, edad mínima y condiciones de acceso.",
+    "ogTitle": "Entradas y listas · Barullo Vigo",
+    "ogDescription": null,
+    "heroEyebrow": "Preventa · listas · puerta",
+    "heroTitle": "Entradas",
+    "heroLead": "Dónde se compran, cómo funcionan las listas y qué te van a pedir en la puerta de la sala en Vigo.",
+    "heroLeadLang": null,
+    "heroAlt": "Tres pulseras de tela tejidas con el logo de Barullo flotando entre brasas",
+    "blocks": {
+      "pasos": [
+        {
+          "icon": "Ticket",
+          "title": "Compra online",
+          "text": "Elige la noche en la agenda y pulsa en el botón de entradas. La venta la gestionan Fourvenues o DICE según el evento; el precio de preventa sube conforme se agotan tramos."
+        },
+        {
+          "icon": "ListChecks",
+          "title": "O apúntate en lista",
+          "text": "Los jueves y en algunas sesiones hay lista con entrada libre o reducida antes de una hora concreta. El enlace de lista aparece en la ficha del evento."
+        },
+        {
+          "icon": "IdCard",
+          "title": "Trae tu documento",
+          "text": "En puerta hace falta DNI, NIE o pasaporte en vigor. Sin documento no se entra, aunque tengas la entrada comprada."
+        },
+        {
+          "icon": "CreditCard",
+          "title": "Enseña el QR",
+          "text": "Basta con el QR en el móvil, no hace falta imprimir nada. Si compraste varias, cada persona entra con el suyo."
+        }
+      ],
+      "secciones": [
+        {
+          "key": "a-la-venta",
+          "eyebrow": null,
+          "title": "A la venta",
+          "text": null
+        },
+        {
+          "key": "dudas",
+          "eyebrow": null,
+          "title": "Dudas",
+          "text": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "propon",
+    "seoTitle": "Propón una noche",
+    "seoDescription": "Colectivos, sellos y artistas: propón tu noche en Barullo, Vigo. También cedemos el club para presentaciones, rodajes y celebraciones fuera del horario de apertura.",
+    "ogTitle": "Propón una noche · Barullo Vigo",
+    "ogDescription": null,
+    "heroEyebrow": "Colectivos · sellos · artistas",
+    "heroTitle": "Propón una noche",
+    "heroLead": "Si tienes una fiesta, un sello o un proyecto con algo que contar, te extendemos la alfombra.",
+    "heroLeadLang": null,
+    "heroAlt": "Una alfombra persa larga desenrollándose sin fin por el suelo del club",
+    "blocks": {
+      "formatos": [
+        {
+          "icon": "Users",
+          "title": "Colectivos",
+          "text": "Vuestra fiesta, con vuestra gente, en el Sótano o en la Sala Principal."
+        },
+        {
+          "icon": "Disc",
+          "title": "Sellos",
+          "text": "Showcases, presentaciones de disco y aniversarios de catálogo."
+        },
+        {
+          "icon": "Headphones",
+          "title": "Artistas",
+          "text": "Directos y sesiones de formato largo con equipo técnico de la casa."
+        },
+        {
+          "icon": "Camera",
+          "title": "Fuera de horario",
+          "text": "Presentaciones, rodajes y celebraciones de lunes a jueves."
+        }
+      ],
+      "pasos": [
+        {
+          "title": "Nos escribes",
+          "text": "Quién sois, qué música, qué fecha os iría bien y enlaces a lo que hacéis."
+        },
+        {
+          "title": "Lo escuchamos",
+          "text": "Lo revisa el equipo de programación y te contestamos en una semana."
+        },
+        {
+          "title": "Cerramos fecha",
+          "text": "Acordamos sala, horario, puerta y reparto. Sin letra pequeña."
+        },
+        {
+          "title": "Lo anunciamos juntos",
+          "text": "Cartel, redes y venta de entradas desde la web del club."
+        }
+      ],
+      "tipos": [
+        {
+          "title": "Noche de colectivo"
+        },
+        {
+          "title": "Showcase de sello"
+        },
+        {
+          "title": "Directo o sesión"
+        },
+        {
+          "title": "Presentación o rodaje"
+        },
+        {
+          "title": "Otro"
+        }
+      ],
+      "secciones": [
+        {
+          "key": "como-funciona",
+          "eyebrow": null,
+          "title": "Cómo funciona",
+          "text": null
+        },
+        {
+          "key": "cuentanos-tu-idea",
+          "eyebrow": null,
+          "title": "Cuéntanos tu idea",
+          "text": "Con una fecha aproximada y un par de enlaces nos basta para empezar. También por correo:"
+        },
+        {
+          "key": "dudas",
+          "eyebrow": null,
+          "title": "Dudas",
+          "text": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "links",
+    "seoTitle": "Enlaces",
+    "seoDescription": "Todos los enlaces de Barullo: entradas, agenda, galería y redes.",
+    "ogTitle": null,
+    "ogDescription": null,
+    "heroEyebrow": null,
+    "heroTitle": null,
+    "heroLead": null,
+    "heroLeadLang": null,
+    "heroAlt": null,
+    "blocks": {
+      "secciones": []
+    }
+  },
+  {
+    "key": "not-found",
+    "seoTitle": "Página no encontrada",
+    "seoDescription": null,
+    "ogTitle": null,
+    "ogDescription": null,
+    "heroEyebrow": null,
+    "heroTitle": "Esta noche no existe",
+    "heroLead": "El enlace está roto o el evento ya no está publicado. Mira la agenda: seguro que hay algo.",
+    "heroLeadLang": null,
+    "heroAlt": null,
+    "blocks": {
+      "secciones": []
+    }
+  },
+  {
+    "key": "global",
+    "seoTitle": null,
+    "seoDescription": null,
+    "ogTitle": null,
+    "ogDescription": null,
+    "heroEyebrow": null,
+    "heroTitle": null,
+    "heroLead": null,
+    "heroLeadLang": null,
+    "heroAlt": null,
+    "blocks": {
+      "propon-cta": [
+        {
+          "title": "¿Tienes una noche en la cabeza?",
+          "text": "Colectivos, sellos y artistas: si tienes algo que contar con música, el club se presta."
+        }
+      ],
+      "newsletter": [
+        {
+          "title": "La agenda, antes que nadie",
+          "text": "Un correo a la semana con los line-ups y las preventas. Te das de baja con un clic."
+        }
+      ],
+      "secciones": [
+        {
+          "key": "menu-movil",
+          "eyebrow": null,
+          "title": null,
+          "text": "Jueves a sábado, de 23:59 al cierre. Solo mayores de 18."
+        }
+      ]
+    }
+  }
+]

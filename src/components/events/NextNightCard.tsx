@@ -4,7 +4,7 @@ import type { ClubEvent } from "@/content/events";
 import { ramaOf } from "@/content/ramas";
 import { Icon } from "@/components/ui/Icon";
 import { isFree, lineupLine } from "@/lib/agenda";
-import { time, weekdayShort, isToday } from "@/lib/dates";
+import { dayOfMonth, time, weekdayShort, isToday } from "@/lib/dates";
 import { RamaTag, StatusBadge } from "./StatusBadge";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +47,7 @@ export function NextNightCard({ event }: { event: ClubEvent }) {
           <p className={cn("text-[11px] font-extrabold uppercase leading-none", today ? "text-void" : "text-ash")}>
             {today ? "Hoy" : weekdayShort(event.date)}
           </p>
-          <p className="wide mt-1 text-[2rem] leading-none">{event.date.getDate()}</p>
+          <p className="wide mt-1 text-[2rem] leading-none">{dayOfMonth(event.date)}</p>
         </div>
       </div>
 

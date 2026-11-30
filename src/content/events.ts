@@ -1,56 +1,25 @@
-import { addDays, nextFriday, setHours, setMinutes, startOfDay } from "date-fns";
-import type { RamaId } from "./ramas";
+// Ruta relativa a propósito: el backend importa este fichero para extraer y comprobar su siembra, y allí no existe el alias «@/».
+import { addSiteDays as addDays, atSiteTime, dayFromKey, nextWeekday, siteDate, startOfSiteDay as startOfDay, yearOf } from "../lib/dates";
+import type { ClubEvent } from "@/lib/types";
 
-export type TicketProvider = "fourvenues" | "dice" | "xceed" | "entradium" | "taquilla";
-export type EventStatus = "anunciado" | "ultimas" | "agotado" | "cancelado" | "gratis";
-export type EventKind = "club" | "directo" | "showcase";
+export type { Artist, ClubEvent, EventKind, EventStatus, TicketProvider } from "@/lib/types";
 
-export interface Artist {
-  name: string;
-  /** "b2b", "live", "warm up"... se pinta junto al nombre */
-  role?: string;
-  isHeadliner?: boolean;
-  soundcloud?: string;
-  instagram?: string;
-}
-
-export interface ClubEvent {
-  slug: string;
-  title: string;
-  /** Frase corta de cartel. Sale en la home y en el OG. */
-  tagline?: string;
-  kind: EventKind;
-  /** Inicio real del evento (apertura de puertas) */
-  date: Date;
-  /** Hora de cierre, para schema.org endDate */
-  endDate: Date;
-  room: string;
-  lineup: Artist[];
-  genres: string[];
-  flyer: { src: string; alt: string };
-  gallery?: string[];
-  priceFrom?: number;
-  ticketUrl?: string;
-  ticketProvider?: TicketProvider;
-  status: EventStatus;
-  minAge: number;
-  /** Párrafos. El primero se usa como meta description si no hay tagline. */
-  description: string[];
-  featured?: boolean;
-  /** Rama de marca. Si no se pone, se deduce de `genres` (ver ramas.ts). */
-  rama?: RamaId;
-}
+/**
+ * Una noche tal como se escribe a mano en este fichero. Lo que se calcula a partir de ella (fotos con sus medidas,
+ * portada, recuento) lo añade la fuente local, en src/lib/local.
+ */
+export type ContentEvent = Omit<ClubEvent, "photoCount" | "photos" | "cover" | "venue">;
 
 // --- Helpers de fechas demo -------------------------------------------------
 // Las fechas se calculan desde HOY para que la plantilla nunca se vea caducada.
 const base = startOfDay(new Date());
-const night = (d: Date, h = 23, m = 59) => setMinutes(setHours(d, h), m);
-const friday = (weeksFromNow: number) => addDays(nextFriday(base), weeksFromNow * 7);
+const night = (d: Date, h = 23, m = 59) => atSiteTime(d, h, m);
+const friday = (weeksFromNow: number) => addDays(nextWeekday(base, 5), weeksFromNow * 7);
 const saturday = (weeksFromNow: number) => addDays(friday(weeksFromNow), 1);
 const thursday = (weeksFromNow: number) => addDays(friday(weeksFromNow), -1);
 
 /** Nochevieja del año en curso. */
-const nye = new Date(base.getFullYear(), 11, 31);
+const nye = siteDate(yearOf(base), 11, 31);
 
 const img = (name: string) => `/media/demo/${name}.jpg`;
 /** Fotos de Wikimedia Commons (CC): créditos en /legal/creditos. */
@@ -64,11 +33,11 @@ const lead = (first: number[], total: number) => [...first, ...range(total).filt
 
 /** Noche de viernes pasada: puertas 23:59, cierre 05:30. */
 const pastNight = (iso: string) => {
-  const d = new Date(`${iso}T23:59:00`);
+  const d = atSiteTime(dayFromKey(iso), 23, 59);
   return { date: d, endDate: night(addDays(startOfDay(d), 1), 5, 30) };
 };
 
-const PAST_NIGHTS: ClubEvent[] = [
+const PAST_NIGHTS: ContentEvent[] = [
   {
     slug: "barullo-07-11-2025",
     title: "Barullo 07·11",
@@ -146,7 +115,7 @@ const PAST_NIGHTS: ClubEvent[] = [
  * src/lib/events.ts). Las fotos son de Unsplash y de Wikimedia Commons (ver
  * /legal/creditos) y están pensadas para reemplazarse por material del club.
  */
-export const EVENTS: ClubEvent[] = [
+export const EVENTS: ContentEvent[] = [
   {
     slug: "barullo-sessions-hector-oaks",
     title: "Barullo Sessions: Héctor Oaks",

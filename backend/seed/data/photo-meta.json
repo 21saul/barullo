@@ -1,0 +1,123 @@
+{
+  "covers": {
+    "barullo-07-11-2025": "fotos/2025-11-07/01.jpg",
+    "barullo-10-10-2025": "fotos/2025-10-10/17.jpg",
+    "barullo-05-09-2025": "fotos/2025-09-05/03.jpg",
+    "barullo-25-07-2025": "fotos/2025-07-25/02.jpg",
+    "barullo-18-07-2025": "fotos/2025-07-18/19.jpg"
+  },
+  "photos": [
+    {
+      "file": "fotos/2025-11-07/01.jpg",
+      "focus": {
+        "x": 50,
+        "y": 40
+      },
+      "from": "src/lib/local/events.ts COVERS"
+    },
+    {
+      "file": "fotos/2025-10-10/17.jpg",
+      "focus": {
+        "x": 52,
+        "y": 50
+      },
+      "from": "src/lib/local/events.ts COVERS"
+    },
+    {
+      "file": "fotos/2025-09-05/03.jpg",
+      "focus": {
+        "x": 60,
+        "y": 50
+      },
+      "from": "src/lib/local/events.ts COVERS"
+    },
+    {
+      "file": "fotos/2025-07-25/02.jpg",
+      "focus": {
+        "x": 50,
+        "y": 50
+      },
+      "from": "src/lib/local/events.ts COVERS"
+    },
+    {
+      "file": "fotos/2025-07-18/19.jpg",
+      "focus": {
+        "x": 50,
+        "y": 35
+      },
+      "from": "src/lib/local/events.ts COVERS"
+    },
+    {
+      "file": "fotos/2025-09-05/07.jpg",
+      "alt": "Chica bailando con el brazo en alto en la pista llena",
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-07-18/16.jpg",
+      "alt": "DJ pinchando con un aro de luz bajo el neón rojo de Barullo",
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-11-07/02.jpg",
+      "alt": "DJ pinchando frente a la pared de pavés, bajo el neón de Barullo",
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-07-18/03.jpg",
+      "alt": "Un haz de luz cruza la cabina mientras pinchan bajo el neón",
+      "focus": {
+        "x": 42,
+        "y": 50
+      },
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-09-05/02.jpg",
+      "alt": "Chica riéndose junto a la cabina, entre amigos",
+      "focus": {
+        "x": 45,
+        "y": 50
+      },
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-11-07/03.jpg",
+      "alt": "DJ con capucha negra pinchando bajo luz morada",
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-07-18/15.jpg",
+      "alt": "Público con las manos en alto junto a la cabina",
+      "focus": {
+        "x": 60,
+        "y": 50
+      },
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-10-10/11.jpg",
+      "alt": "Grupo de amigos agachados posando con flash",
+      "focus": {
+        "x": 45,
+        "y": 50
+      },
+      "from": "src/app/club/page.tsx REEL"
+    },
+    {
+      "file": "fotos/2025-10-10/19.jpg",
+      "focus": {
+        "x": 55,
+        "y": 40
+      },
+      "from": "src/app/club/page.tsx puentes"
+    },
+    {
+      "file": "fotos/2025-09-05/05.jpg",
+      "focus": {
+        "x": 50,
+        "y": 40
+      },
+      "from": "src/app/club/page.tsx puentes"
+    }
+  ]
+}

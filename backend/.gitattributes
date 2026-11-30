@@ -1,0 +1,4 @@
+# Todo el backend va con saltos de línea LF, también en Windows: hay pruebas que comparan ficheros byte a byte
+# (los JSON de seed/data se regeneran y tienen que salir idénticos) y scripts que se ejecutan en Linux.
+* text=auto eol=lf
+*.svg text eol=lf

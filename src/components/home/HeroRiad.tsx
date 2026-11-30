@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import { SITE } from "@/content/site";
 import { HERO_RIAD, type RiadBlink, type RiadDisco, type RiadImage, type RiadSpot, RIAD_STAGE_WIDTH } from "@/content/brand";
 import { RIAD_TRAVEL, RIAD_TRAVEL_READY } from "@/content/travel";
 import { TravelLink } from "./travel";
 import { cn } from "@/lib/utils";
+import { getSite } from "@/lib/site";
 
 /**
  * Héroe «El riad» (2026-10-25): el mundo de Barullo en un diorama 3D isométrico
@@ -42,13 +42,14 @@ import { cn } from "@/lib/utils";
  * `data-riad-stage` para que el vídeo se pinte justo encima del render.
  */
 
-export function HeroRiad() {
-  const common = { alt: `${SITE.name}: el club en 3D. ${HERO_RIAD.alt}`, sizes: "100vw" };
+export async function HeroRiad() {
+  const site = await getSite();
+  const common = { alt: `${site.name}: el club en 3D. ${HERO_RIAD.alt}`, sizes: "100vw" };
 
   return (
     <section aria-labelledby="hero-titulo" className="relative bg-void">
       <h1 id="hero-titulo" className="sr-only">
-        {SITE.name} · {SITE.tagline}
+        {site.tagline ? `${site.name} · ${site.tagline}` : site.name}
       </h1>
       <div
         data-riad-stage=""

@@ -3,11 +3,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getEventBySlug } from "@/lib/events";
 import { longDate, time } from "@/lib/dates";
-import { SITE } from "@/content/site";
+import { getSite } from "@/lib/site";
 
 export const alt = "Evento en Barullo, Vigo";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+/** Tope de un cartel remoto: más pesado, la imagen se genera sin él. */
+const MAX_FLYER_BYTES = 4 * 1024 * 1024;
+/** Lo único que el generador de la imagen (Satori y resvg) pinta con garantías. */
+const FLYER_TYPES = new Set(["image/jpeg", "image/png"]);
 
 /**
  * Imagen de previsualización por evento.
@@ -37,9 +42,33 @@ async function loadFont() {
   }
 }
 
-/** El cartel se lee del disco: evita depender de que el dominio esté vivo. */
+/**
+ * El cartel, como data URL. Una ruta que empieza por «/» se lee del disco, de
+ * `public/`: evita depender de que el dominio esté vivo. Una URL absoluta
+ * (cartel servido por la API) se descarga con 5 s como mucho. Cualquier otra
+ * cosa, o un fallo, deja la imagen sin cartel.
+ */
 async function loadFlyer(src: string) {
   try {
+    if (/^https?:\/\//.test(src)) {
+      const res = await fetch(src, { signal: AbortSignal.timeout(5000) });
+      if (!res.ok) return null;
+      // Solo JPEG y PNG, y con tope de tamaño: un AVIF o un WebP harían fallar al generador fuera de este try.
+      const mime = res.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+      if (mime === undefined || !FLYER_TYPES.has(mime)) {
+        await res.body?.cancel();
+        return null;
+      }
+      const declared = Number(res.headers.get("content-length"));
+      if (Number.isFinite(declared) && declared > MAX_FLYER_BYTES) {
+        await res.body?.cancel();
+        return null;
+      }
+      const data = Buffer.from(await res.arrayBuffer());
+      if (data.byteLength > MAX_FLYER_BYTES) return null;
+      return `data:${mime};base64,${data.toString("base64")}`;
+    }
+    if (!src.startsWith("/")) return null;
     const file = await readFile(path.join(process.cwd(), "public", src));
     return `data:image/jpeg;base64,${file.toString("base64")}`;
   } catch {
@@ -74,7 +103,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     );
   }
 
-  const [font, flyer] = await Promise.all([loadFont(), loadFlyer(event.flyer.src)]);
+  const [font, flyer, site] = await Promise.all([loadFont(), loadFlyer(event.flyer.src), getSite()]);
   const headliners = event.lineup.filter((a) => a.isHeadliner).map((a) => a.name);
   const names = (headliners.length ? headliners : event.lineup.map((a) => a.name)).join(" · ");
 
@@ -86,7 +115,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   ]
     .filter(Boolean)
     .join(" · ");
-  const wordmark = `Barullo · ${SITE.city}`;
+  const wordmark = site.city ? `Barullo · ${site.city}` : "Barullo";
   // En español sólo va en mayúscula la primera letra, no cada palabra: por eso
   // se capitaliza aquí y no con `textTransform: capitalize`.
   const fecha = longDate(event.date);

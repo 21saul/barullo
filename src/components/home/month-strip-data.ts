@@ -1,7 +1,19 @@
-import { addDays, differenceInCalendarDays, format, isSameDay, isToday, startOfDay } from "date-fns";
-import { es } from "date-fns/locale";
 import type { ClubEvent, EventStatus } from "@/content/events";
-import { dayNumber, monthShort, shortDate, time, weekdayShort } from "@/lib/dates";
+import {
+  addSiteDays,
+  calendarDaysBetween,
+  dayKey,
+  dayNumber,
+  dayOfMonth,
+  isSameDay,
+  isToday,
+  monthShort,
+  shortDate,
+  startOfSiteDay,
+  time,
+  weekdayIndex,
+  weekdayShort,
+} from "@/lib/dates";
 
 /**
  * Datos de la Tira del mes ya formateados. Se preparan en el servidor y el
@@ -41,7 +53,7 @@ export type StripDay = {
 const INITIAL = ["D", "L", "M", "X", "J", "V", "S"];
 
 export function buildMonthStrip(events: ClubEvent[], from: Date) {
-  const start = startOfDay(from);
+  const start = startOfSiteDay(from);
   const nights: StripNight[] = events.map((e) => {
     const headliners = e.lineup.filter((a) => a.isHeadliner).map((a) => a.name);
     return {
@@ -64,16 +76,16 @@ export function buildMonthStrip(events: ClubEvent[], from: Date) {
 
   // La regla cubre 30 días, o hasta la última noche si cae más lejos.
   const last = events.at(-1)?.date ?? start;
-  const length = Math.min(62, Math.max(30, differenceInCalendarDays(last, start) + 1));
+  const length = Math.min(62, Math.max(30, calendarDaysBetween(last, start) + 1));
   const days: StripDay[] = Array.from({ length }, (_, i) => {
-    const d = addDays(start, i);
+    const d = addSiteDays(start, i);
     const night = events.findIndex((e) => isSameDay(e.date, d));
     return {
-      key: format(d, "yyyy-MM-dd"),
-      day: format(d, "d", { locale: es }),
-      initial: INITIAL[d.getDay()],
-      month: i === 0 || d.getDate() === 1 ? monthShort(d) : undefined,
-      clubDay: [4, 5, 6].includes(d.getDay()),
+      key: dayKey(d),
+      day: dayNumber(d),
+      initial: INITIAL[weekdayIndex(d)],
+      month: i === 0 || dayOfMonth(d) === 1 ? monthShort(d) : undefined,
+      clubDay: [4, 5, 6].includes(weekdayIndex(d)),
       night: night >= 0 ? night : undefined,
     };
   });

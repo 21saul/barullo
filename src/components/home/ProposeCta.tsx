@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { RandomMedal } from "@/components/home/RandomMedal";
+import { blocksOf, customText, getPage } from "@/lib/pages";
+
+const TITLE = "¿Tienes una noche en la cabeza?";
+const TEXT = "Colectivos, sellos y artistas: si tienes algo que contar con música, el club se presta.";
 
 /**
  * La llamada que no es comprar una entrada. Un club vive de quien programa:
@@ -15,12 +19,16 @@ import { RandomMedal } from "@/components/home/RandomMedal";
  * ordenador, texto a la izquierda y la medalla grande a la derecha ocupando
  * las dos filas. La medalla es un único elemento para las dos colocaciones.
  */
-export function ProposeCta() {
+export async function ProposeCta() {
+  const block = blocksOf(await getPage("global"), "propon-cta")[0];
+  const title = customText(block?.title, TITLE) ?? TITLE;
+  const text = block?.text ?? TEXT;
+
   return (
     <section className="px-4 py-12 sm:px-8 md:py-20">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 overflow-hidden rounded-lg bg-coal px-5 py-8 ring-1 ring-rule sm:px-12 sm:py-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-14 lg:py-16 2xl:max-w-7xl 3xl:max-w-[100rem]">
         <h2 className="wide text-[clamp(2.4rem,9vw,5.25rem)] uppercase leading-none text-milk lg:self-end">
-          ¿Tienes una noche en la cabeza?
+          {title}
         </h2>
 
         <div className="relative aspect-square w-32 sm:w-40 lg:row-span-2 lg:w-full lg:max-w-md lg:justify-self-center">
@@ -30,7 +38,7 @@ export function ProposeCta() {
 
         <div className="col-span-2 lg:col-span-1 lg:self-start">
           <p className="mt-5 max-w-md text-lg font-semibold leading-snug text-ash">
-            Colectivos, sellos y artistas: si tienes algo que contar con música, el club se presta.
+            {text}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link

@@ -1,14 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
+import { ApiError, apiEnabled, apiPost, errorBodyOf } from "@/lib/api/client";
+import { getSite } from "@/lib/site";
 
 /**
- * Server Actions de los formularios. Hoy sólo validan y registran: no hay
- * integración real con proveedor de email ni CRM.
- *
- * TODO antes de producción: conectar `subscribe` a Mailchimp/Brevo/Resend y
- * `sendContact`/`requestBooking` a la bandeja del club. Mientras tanto NO se
- * guarda nada: los envíos se pierden.
+ * Server Actions de los formularios. Validan aquí y, con API, envían a la bandeja del backend. Sin API solo validan:
+ * no se guarda nada. En el registro nunca va un dato de quien envía (correo, nombre, mensaje, IP).
  */
 
 const emailSchema = z.object({
@@ -46,10 +45,57 @@ function fail(parsed: z.ZodError): FormState {
   };
 }
 
-export async function subscribe(formData: FormData): Promise<void> {
+/** El campo trampa, oculto: se reenvía tal cual si vino en el formulario. */
+function trapOf(formData: FormData): { website?: string } {
+  const website = formData.get("website");
+  return typeof website === "string" ? { website } : {};
+}
+
+async function failureMessage(): Promise<string> {
+  const base = "No hemos podido enviarlo. Inténtalo de nuevo en unos minutos";
+  try {
+    const site = await getSite();
+    return site.email ? `${base} o escríbenos a ${site.email}.` : `${base}.`;
+  } catch {
+    return `${base}.`;
+  }
+}
+
+/** Envía un formulario a la API y traduce su respuesta a `FormState`. `label` solo sirve para el registro. */
+async function submit(label: string, path: string, payload: Record<string, unknown>): Promise<FormState> {
+  const forwardedFor = (await headers()).get("x-forwarded-for");
+  let status: number | null = null;
+  try {
+    const response = await apiPost(path, payload, forwardedFor ? { "x-forwarded-for": forwardedFor } : {});
+    status = response.status;
+    const body = response.body;
+    if (status === 200 && typeof body === "object" && body !== null && "message" in body) {
+      const message = (body as { message: unknown }).message;
+      if (typeof message === "string") return { ok: true, message };
+    }
+    const error = errorBodyOf(body);
+    if (status === 400 && error?.fields) {
+      return { ok: false, message: "Falta algún dato. Revisa lo marcado y vuelve a enviar.", errors: error.fields };
+    }
+    if (status === 429 && typeof error?.message === "string") return { ok: false, message: error.message };
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+  }
+  console.error(`[${label}] la API no ha aceptado el envío (${status === null ? "sin respuesta" : `HTTP ${status}`}).`);
+  return { ok: false, message: await failureMessage() };
+}
+
+export async function subscribe(
+  _prev: FormState | null,
+  formData: FormData,
+): Promise<FormState> {
   const parsed = emailSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
-  console.info("[newsletter] alta pendiente de integrar:", parsed.data.email);
+  if (!parsed.success) return { ok: false, message: "Revisa el correo: no parece válido." };
+  if (!apiEnabled()) {
+    console.info("[newsletter] alta validada; sin API configurada no se guarda");
+    return { ok: true, message: "Apuntado. Un correo a la semana, y te das de baja con un clic." };
+  }
+  return submit("newsletter", "/subscribe", { email: parsed.data.email, ...trapOf(formData) });
 }
 
 export async function sendContact(
@@ -58,7 +104,11 @@ export async function sendContact(
 ): Promise<FormState> {
   const parsed = contactSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fail(parsed.error);
-  console.info("[contacto] mensaje pendiente de integrar:", parsed.data);
+  if (apiEnabled()) {
+    const { nombre, email, asunto, mensaje } = parsed.data;
+    return submit("contacto", "/contact", { nombre, email, asunto, mensaje, ...trapOf(formData) });
+  }
+  console.info("[contacto] mensaje validado; sin API configurada no se guarda");
   return { ok: true, message: "Mensaje enviado. Te respondemos en 24-48 h." };
 }
 
@@ -68,7 +118,20 @@ export async function requestBooking(
 ): Promise<FormState> {
   const parsed = bookingSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fail(parsed.error);
-  console.info("[reserva] solicitud pendiente de integrar:", parsed.data);
+  if (apiEnabled()) {
+    const { nombre, email, telefono, fecha, personas, tipo, mensaje } = parsed.data;
+    return submit("reserva", "/booking", {
+      nombre,
+      email,
+      telefono,
+      fecha,
+      personas,
+      tipo,
+      ...(mensaje !== undefined && { mensaje }),
+      ...trapOf(formData),
+    });
+  }
+  console.info("[reserva] solicitud validada; sin API configurada no se guarda");
   return {
     ok: true,
     message: "Solicitud recibida. Te confirmamos disponibilidad por teléfono o correo.",

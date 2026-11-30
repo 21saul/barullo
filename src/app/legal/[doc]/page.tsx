@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LEGAL_DOCS, getLegalDoc } from "@/content/legal";
-import { longDate } from "@/lib/dates";
+import { getLegalDocs, getLegalDoc } from "@/lib/legal";
+import { getSite } from "@/lib/site";
+import { dayFromKey, longDate } from "@/lib/dates";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 import { Section } from "@/components/ui/Section";
 
-export function generateStaticParams() {
-  return LEGAL_DOCS.map((d) => ({ doc: d.slug }));
+export async function generateStaticParams() {
+  const docs = await getLegalDocs();
+  return docs.map((d) => ({ doc: d.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/legal/[doc]">): Promise<Metadata> {
   const { doc } = await params;
-  const legal = getLegalDoc(doc);
+  const legal = await getLegalDoc(doc);
   if (!legal) return {};
   return {
     title: legal.title,
@@ -26,16 +28,20 @@ export async function generateMetadata({ params }: PageProps<"/legal/[doc]">): P
 
 export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
   const { doc } = await params;
-  const legal = getLegalDoc(doc);
+  const legal = await getLegalDoc(doc);
   if (!legal) notFound();
+  const [docs, site] = await Promise.all([getLegalDocs(), getSite()]);
 
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Inicio", href: "/" },
-          { name: legal.title, href: `/legal/${doc}` },
-        ])}
+        data={breadcrumbJsonLd(
+          [
+            { name: "Inicio", href: "/" },
+            { name: legal.title, href: `/legal/${doc}` },
+          ],
+          site,
+        )}
       />
 
       <Section className="pt-10">
@@ -44,7 +50,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
             {legal.title}
           </h1>
           <p className="mt-4 text-sm text-ash">
-            Última actualización: {longDate(new Date(legal.updated))}
+            Última actualización: {longDate(dayFromKey(legal.updated))}
           </p>
 
           <div className="mt-12 space-y-10">
@@ -62,7 +68,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
 
           <nav aria-label="Otros documentos legales" className="mt-16 border-t border-rule pt-8">
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {LEGAL_DOCS.filter((d) => d.slug !== doc).map((d) => (
+              {docs.filter((d) => d.slug !== doc).map((d) => (
                 <li key={d.slug}>
                   <Link
                     href={`/legal/${d.slug}`}

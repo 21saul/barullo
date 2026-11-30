@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { SITE } from "@/content/site";
+import { getSite } from "@/lib/site";
+import { siteOpenGraph } from "@/lib/metadata";
+import { getPage, sectionOf } from "@/lib/pages";
 import { organizationJsonLd, JsonLd } from "@/lib/seo";
-import { Header } from "@/components/layout/Header";
+import { Header, type HeaderSocial } from "@/components/layout/Header";
 import { Arrival, TravelLayer } from "@/components/home/travel";
 import { Footer } from "@/components/layout/Footer";
 import { Grain } from "@/components/ui/Grain";
@@ -40,43 +42,39 @@ const nunito = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
-  title: {
-    default: `${SITE.name} · ${SITE.tagline}`,
-    template: `%s · ${SITE.name} Vigo`,
-  },
-  description: SITE.shortDescription,
-  applicationName: SITE.name,
-  keywords: [
-    "club Vigo",
-    "club de música Vigo",
-    "música electrónica Vigo",
-    "conciertos Vigo",
-    "salir de fiesta en Vigo",
-    "techno Vigo",
-    "sala de conciertos Vigo",
-    "residentes Barullo",
-  ],
-  authors: [{ name: SITE.legalName }],
-  creator: SITE.legalName,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "es_ES",
-    url: SITE.url,
-    siteName: SITE.name,
-    title: `${SITE.name} · ${SITE.tagline}`,
-    description: SITE.shortDescription,
-  },
-  twitter: { card: "summary_large_image" },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-  },
-  category: "nightlife",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return {
+    metadataBase: new URL(site.url),
+    title: {
+      default: site.tagline ? `${site.name} · ${site.tagline}` : site.name,
+      template: `%s · ${site.name} Vigo`,
+    },
+    ...(site.shortDescription && { description: site.shortDescription }),
+    applicationName: site.name,
+    keywords: [
+      "club Vigo",
+      "club de música Vigo",
+      "música electrónica Vigo",
+      "conciertos Vigo",
+      "salir de fiesta en Vigo",
+      "techno Vigo",
+      "sala de conciertos Vigo",
+      "residentes Barullo",
+    ],
+    authors: [{ name: site.legalName }],
+    creator: site.legalName,
+    alternates: { canonical: "/" },
+    openGraph: siteOpenGraph(site),
+    twitter: { card: "summary_large_image" },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    },
+    category: "nightlife",
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0b0b0b",
@@ -88,20 +86,39 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/** Las redes de la cabecera, en este orden; la que no esté activa en el sitio no sale. */
+const HEADER_SOCIALS = [
+  { network: "instagram", label: "Instagram", icon: "Instagram" },
+  { network: "tiktok", label: "TikTok", icon: "TikTok" },
+  { network: "soundcloud", label: "SoundCloud", icon: "SoundCloud" },
+  { network: "spotify", label: "Spotify", icon: "Spotify" },
+] as const;
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [site, global] = await Promise.all([getSite(), getPage("global")]);
+  const socials: HeaderSocial[] = HEADER_SOCIALS.flatMap(({ network, label, icon }) => {
+    const href = site.socials[network];
+    return href ? [{ href, label, icon }] : [];
+  });
+  const menuNote =
+    sectionOf(global, "menu-movil").text ??
+    (site.minAge === null
+      ? "Jueves a sábado, de 23:59 al cierre."
+      : `Jueves a sábado, de 23:59 al cierre. Solo mayores de ${site.minAge}.`);
+
   return (
     // data-scroll-behavior: con `scroll-behavior: smooth` en el html, Next 16 sólo desactiva el scroll suave mientras
     // cambia de ruta si se lo dices así; sin ello, el salto arriba al navegar se veía como un deslizamiento.
     <html lang="es" data-scroll-behavior="smooth" className={`${anton.variable} ${nunito.variable}`}>
       <body className="min-h-screen-safe flex flex-col bg-void text-milk">
-        <JsonLd data={organizationJsonLd()} />
+        <JsonLd data={organizationJsonLd(site)} />
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-sm focus:bg-acid focus:px-5 focus:py-3 focus:font-bold focus:text-void"
         >
           Saltar al contenido
         </a>
-        <Header />
+        <Header nav={site.nav.header} socials={socials} menuNote={menuNote} />
         {/* Hueco de la cabecera fija. La cinta de próximas fechas que iba aquí se
             quitó el 05-11-2026 a petición del club (EventTicker sigue en
             components/home por si vuelve). Mide lo mismo que la cabecera: margen
