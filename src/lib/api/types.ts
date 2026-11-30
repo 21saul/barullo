@@ -53,6 +53,8 @@ export interface ApiLineupItem {
   name: string;
   role: string | null;
   isHeadliner: boolean;
+  startTime: string | null;
+  endTime: string | null;
   soundcloud: string | null;
   instagram: string | null;
   artistSlug: string | null;

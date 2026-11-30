@@ -234,6 +234,8 @@ function formValues(event, defaults) {
       name: line.name,
       role: line.role ?? "",
       isHeadliner: line.isHeadliner,
+      startTime: line.startTime ?? null,
+      endTime: line.endTime ?? null,
       artistId: line.artistId,
       linkedName: line.name,
     })),
@@ -278,6 +280,8 @@ function toBody(changes, values, artists) {
         name: artist !== undefined && artist.name === name ? null : name,
         role: line.role.trim() === "" ? null : line.role,
         isHeadliner: line.isHeadliner === true,
+        startTime: line.startTime || null,
+        endTime: line.endTime || null,
       };
     });
   }
@@ -510,12 +514,13 @@ function editor(ctx, id, data) {
     addLabel: "Añadir artista",
     emptyText: "Todavía no hay nadie en el cartel.",
     max: 50,
-    newItem: () => ({ name: "", role: "", isHeadliner: false, artistId: null, linkedName: "" }),
+    newItem: () => ({ name: "", role: "", isHeadliner: false, startTime: null, endTime: null, artistId: null, linkedName: "" }),
     row: (line) => [
       row(
         field("Nombre", textInput(line, "name", { list: artistListId, placeholder: "Nombre artístico" }), { scope: line, key: "name" }),
         fields.text(line, "role", "Detalle", { optional: true, placeholder: "warm up, b2b, live…" }),
       ),
+      compactRow(fields.time(line, "startTime", "Empieza", { optional: true }), fields.time(line, "endTime", "Acaba", { optional: true })),
       toggle(line, "isHeadliner", "Cabeza de cartel"),
     ],
   });
@@ -655,7 +660,7 @@ function editor(ctx, id, data) {
         fields.text(form, "tagline", "Frase corta", { optional: true, placeholder: "Una línea que acompaña al nombre" }),
       ),
       card("Cartel", h("div.field", flyerField, form.errorSlot("flyerId"))),
-      card({ title: "Line-up", hint: "En el orden del cartel. Al escribir un nombre que ya tiene ficha en «Artistas», se enlaza solo." }, lineup),
+      card({ title: "Line-up", hint: "En el orden del cartel. Al escribir un nombre que ya tiene ficha en «Artistas», se enlaza solo. Las horas de cada uno son opcionales: si no las pones, la web no enseña horarios." }, lineup),
       card(
         "Entradas",
         row(

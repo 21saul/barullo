@@ -58,6 +58,8 @@ function toArtist(item: ApiLineupItem): Artist {
     name: item.name,
     isHeadliner: item.isHeadliner,
     ...(item.role !== null && { role: item.role }),
+    ...(item.startTime && { startTime: item.startTime }),
+    ...(item.endTime && { endTime: item.endTime }),
     ...(item.soundcloud !== null && { soundcloud: item.soundcloud }),
     ...(item.instagram !== null && { instagram: item.instagram }),
     ...(item.artistSlug !== null && { artistSlug: item.artistSlug }),

@@ -12,7 +12,7 @@ import {
   zRamaId,
   zTicketProvider,
 } from "../../domain/lists.ts";
-import { zDateTime, zMonthKey } from "../../lib/dates.ts";
+import { zDateTime, zMonthKey, zTime } from "../../lib/dates.ts";
 import { mediaSchema } from "../../lib/media.ts";
 import { paginationQuery } from "../../lib/pagination.ts";
 import { slugify } from "../../lib/slug.ts";
@@ -41,6 +41,8 @@ const lineupItemSchema = z.object({
   name: z.string().describe("El de la línea; si está vacío, el del artista"),
   role: z.string().nullable().describe("«warm up», «b2b», «live»…"),
   isHeadliner: z.boolean(),
+  startTime: z.string().nullable().describe("Hora HH:MM a la que empieza su turno; null si no se ha puesto"),
+  endTime: z.string().nullable().describe("Hora HH:MM a la que acaba; null si no se ha puesto"),
   soundcloud: z.string().nullable().describe("Del artista enlazado"),
   instagram: z.string().nullable().describe("Del artista enlazado"),
   artistSlug: z.string().nullable().describe("Del artista enlazado"),
@@ -193,6 +195,8 @@ const lineupLineSchema = z
     name: zNullable(zShort()).describe("Obligatorio si no hay artista; si hay los dos, manda este"),
     role: zNullable(zShort()).describe("«warm up», «b2b», «live»…"),
     isHeadliner: z.boolean().default(false),
+    startTime: zTime().nullable().optional().describe("Hora HH:MM a la que empieza su turno. Opcional"),
+    endTime: zTime().nullable().optional().describe("Hora HH:MM a la que acaba. Opcional"),
   })
   .superRefine((line, ctx) => {
     if ((line.artistId ?? null) === null && (line.name ?? null) === null) {

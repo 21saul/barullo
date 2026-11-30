@@ -136,6 +136,8 @@ function toLineupItem(row: PerformanceRow): LineupItemOut {
     name: displayName(row),
     role: row.role,
     isHeadliner: row.isHeadliner,
+    startTime: row.startTime,
+    endTime: row.endTime,
     soundcloud: row.artist?.soundcloud ?? null,
     instagram: row.artist?.instagram ?? null,
     artistSlug: row.artist?.slug ?? null,
@@ -424,6 +426,8 @@ async function replaceLineup(tx: Tx, eventId: number, lineup: LineupLine[]): Pro
       name: line.name ?? null,
       role: line.role ?? null,
       isHeadliner: line.isHeadliner,
+      startTime: line.startTime ?? null,
+      endTime: line.endTime ?? null,
     })),
   });
 }

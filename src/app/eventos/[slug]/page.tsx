@@ -191,6 +191,12 @@ export default async function EventoPage({ params }: PageProps<"/eventos/[slug]"
                     {a.role}
                   </p>
                 )}
+                {/* El horario del turno, solo si se ha puesto en el panel. */}
+                {(a.startTime || a.endTime) && (
+                  <p className={cn("mt-2 text-sm font-black tabular-nums", a.isHeadliner ? "text-void/80" : "text-acid")}>
+                    {a.startTime && a.endTime ? `${a.startTime} – ${a.endTime}` : a.startTime ? a.startTime : `Hasta las ${a.endTime}`}
+                  </p>
+                )}
               </div>
               {a.soundcloud && (
                 <a

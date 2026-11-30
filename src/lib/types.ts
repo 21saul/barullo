@@ -53,6 +53,9 @@ export interface Artist {
   /** "b2b", "live", "warm up"... se pinta junto al nombre */
   role?: string;
   isHeadliner?: boolean;
+  /** Horas «HH:MM» de su turno. Opcionales: sin ellas no se enseña horario. */
+  startTime?: string;
+  endTime?: string;
   soundcloud?: string;
   instagram?: string;
   artistSlug?: string;

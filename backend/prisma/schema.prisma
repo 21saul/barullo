@@ -74,6 +74,9 @@ model Performance {
   name        String?
   role        String?
   isHeadliner Boolean  @default(false)
+  /// Hora HH:MM a la que empieza y acaba su turno. Opcionales: sin ellas, la web no enseña horario.
+  startTime   String?
+  endTime     String?
   position    Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
