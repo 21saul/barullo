@@ -28,6 +28,7 @@ import {
   linkButton,
   listRow,
   loadInto,
+  modal,
   pageHead,
   saveBar,
   tabs,
@@ -519,6 +520,78 @@ function editor(ctx, id, data) {
     ],
   });
 
+  // ── Dónde: una de las salas registradas, o una nueva que se crea aquí mismo ──
+  const roomOf = (venue) => (venue.city ? `${venue.name} · ${venue.city}` : venue.name);
+
+  /** Elige la sala y escribe su nombre en «Cómo se lee en la web», salvo que ahí haya algo escrito a mano. */
+  let pickedId = form.values.venueId;
+  function pickVenue(venueId) {
+    const venue = venues.find((item) => item.id === venueId);
+    const previous = venues.find((item) => item.id === pickedId);
+    pickedId = venueId;
+    const room = (form.values.room ?? "").trim();
+    const untouched = room === "" || (previous !== undefined && room === roomOf(previous));
+    if (venue !== undefined && untouched) form.set("room", roomOf(venue));
+    form.sync();
+  }
+
+  function newVenue() {
+    const draft = createForm({ name: "", street: "", postalCode: "", city: site.city ?? "" });
+    const create = async () => {
+      const text = (key) => (draft.values[key].trim() === "" ? null : draft.values[key]);
+      const outcome = await submit(
+        draft,
+        () => api.post("/venues", { name: draft.values.name, street: text("street"), postalCode: text("postalCode"), city: text("city") }),
+        { success: "Sala creada" },
+      );
+      if (!outcome.ok) return;
+      venues.push(outcome.result);
+      paintVenue();
+      form.set("venueId", outcome.result.id);
+      pickVenue(outcome.result.id);
+      handle.close();
+    };
+    const handle = modal({
+      title: "Sala nueva",
+      body: h(
+        "form.stack-sm",
+        {
+          novalidate: true,
+          onsubmit: (event) => {
+            event.preventDefault();
+            create();
+          },
+        },
+        fields.text(draft, "name", "Nombre de la sala", { placeholder: "Kingston Club", maxLength: 191 }),
+        fields.text(draft, "street", "Calle y número", { optional: true }),
+        row(fields.text(draft, "postalCode", "Código postal", { optional: true, inputMode: "numeric" }), fields.text(draft, "city", "Ciudad", { optional: true })),
+        h("p.field-hint", "Con esto basta. El mapa, el aforo y lo demás se completan cuando quieras en «Salas»."),
+      ),
+      footer: [button("Cancelar", { onClick: () => handle.close() }), button("Crear sala", { variant: "primary", onClick: create })],
+    });
+  }
+
+  const venueSlot = h("div.stack-sm");
+  function paintVenue() {
+    form.forget(venueSlot);
+    mount(
+      venueSlot,
+      fields.select(
+        form,
+        "venueId",
+        "Dónde",
+        venues.map((venue) => ({ value: venue.id, label: roomOf(venue) })),
+        {
+          empty: venues.length === 0 ? "Todavía no hay ninguna sala" : "Elige una sala…",
+          hint: "Las salas registradas en «Salas». La web toma de su ficha la dirección para el mapa y los buscadores.",
+          onChange: (venueId) => pickVenue(venueId ?? null),
+        },
+      ),
+      h("div", button("Crear una sala nueva", { size: "sm", icon: "plus", onClick: newVenue })),
+    );
+  }
+  paintVenue();
+
   const advanced = h(
     "details.fold",
     h("summary", h("span", "Más opciones", h("span.fold-hint", " · tipo, color, dirección web"))),
@@ -533,13 +606,6 @@ function editor(ctx, id, data) {
           meta.lists.ramas.map((rama) => ({ value: rama.id, label: `${rama.id} · ${rama.name}` })),
           { empty: "Automático, según los géneros", hint: "El color con el que la web marca la noche." },
         ),
-      ),
-      fields.select(
-        form,
-        "venueId",
-        "Ficha de la sala",
-        venues.map((venue) => ({ value: venue.id, label: venue.name })),
-        { empty: "Sin ficha", hint: "Opcional. Da a los buscadores y al mapa la dirección exacta. Las fichas se editan en «Salas»." },
       ),
       fields.toggle(form, "featured", "Destacar esta noche", { hint: "La web la enseña en grande en la portada." }),
       isNew
@@ -581,9 +647,10 @@ function editor(ctx, id, data) {
         dateHint,
         fields.toggle(form, "otherEndDay", "Termina otro día", { hint: "Solo para algo que dure más de una noche, como un festival." }),
         endDayField,
-        fields.text(form, "room", "Dónde", {
+        venueSlot,
+        fields.text(form, "room", "Cómo se lee en la web", {
           placeholder: "Kingston Club · Vigo",
-          hint: "Tal como se lee en la web. Hace falta para publicar.",
+          hint: "El sitio tal como sale en la agenda. Se rellena solo al elegir la sala y lo puedes retocar. Hace falta para publicar.",
         }),
         fields.text(form, "tagline", "Frase corta", { optional: true, placeholder: "Una línea que acompaña al nombre" }),
       ),

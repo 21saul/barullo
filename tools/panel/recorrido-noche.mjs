@@ -58,7 +58,7 @@ const CARTEL = path.join(REPO, "public/media/demo/confeti-azul.jpg");
   await page.getByLabel("Día", { exact: true }).fill("2026-12-31");
   await page.getByLabel("Abre", { exact: true }).fill("23:59");
   await page.getByLabel("Cierra", { exact: true }).fill("06:00");
-  await page.getByLabel("Dónde", { exact: true }).fill("Kingston Club · Vigo");
+  await page.getByLabel("Cómo se lee en la web", { exact: true }).fill("Kingston Club · Vigo");
   await page.getByLabel("Frase corta").fill("Fin de año en el sótano");
   await choose(() => tapText("Subir cartel"), CARTEL);
   await page.waitForSelector(".image-preview.has-image img");
