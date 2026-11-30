@@ -61,6 +61,10 @@ export default async function LinksPage() {
     const href = site.socials[network];
     return href ? [{ href, label }] : [];
   });
+  // La línea del final, con lo que el club tenga: calle, ciudad y edad mínima.
+  const pie = [site.address.street, site.address.city, site.minAge === null ? null : `+${site.minAge}`]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="relative min-h-screen-safe overflow-hidden px-5 pb-16 pt-8">
@@ -70,8 +74,8 @@ export default async function LinksPage() {
         <div>
           {/* El wordmark animado vive aquí: es la portada de quien llega
               desde la bio de Instagram. Entra diferido, como en la home. */}
-          <BrandHero loop={WORDMARK_LOOP} alt={`${site.name} · ${site.tagline}`} sizes="(max-width: 640px) 100vw, 28rem" />
-          <p className="mt-4 text-center text-sm text-ash">{site.tagline}</p>
+          <BrandHero loop={WORDMARK_LOOP} alt={site.tagline ? `${site.name} · ${site.tagline}` : site.name} sizes="(max-width: 640px) 100vw, 28rem" />
+          {site.tagline && <p className="mt-4 text-center text-sm text-ash">{site.tagline}</p>}
         </div>
 
         {/* El próximo evento primero: es a lo que viene el 90% del tráfico. */}
@@ -150,9 +154,7 @@ export default async function LinksPage() {
           ))}
         </ul>
 
-        <p className="mt-10 text-center text-xs text-dust">
-          {site.address.street} · {site.address.city} · +{site.minAge}
-        </p>
+        {pie && <p className="mt-10 text-center text-xs text-dust">{pie}</p>}
       </div>
     </div>
   );

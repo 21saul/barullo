@@ -53,7 +53,8 @@ export async function assertMediaExists(db: DbOrTx, id: number, field: string): 
   if ((await missingMediaIds(db, [id])).size > 0) throw errors.field(field, MEDIA_NOT_FOUND);
 }
 
-function defaultTicketProvider(row: { defaultTicketProvider: string }) {
+function defaultTicketProvider(row: { defaultTicketProvider: string | null }) {
+  if (row.defaultTicketProvider === null) return null;
   return storedValue(TICKET_PROVIDERS, row.defaultTicketProvider, "Los ajustes, en defaultTicketProvider,");
 }
 
@@ -133,14 +134,16 @@ export async function getAdminSite(ctx: Ctx): Promise<AdminSiteOut> {
   return toAdminSite(await readSite(ctx), ctx.config.publicBaseUrl);
 }
 
-/** Sustituye todos los ajustes; crea la fila (id 1) si no existe. La imagen, si viene, tiene que existir. */
-export async function putSite(ctx: Ctx, input: SiteInput): Promise<AdminSiteOut> {
-  const fields = {
-    ...siteFields(input),
-    taxId: input.taxId ?? null,
-    registryInfo: input.registryInfo ?? null,
-    orgImageId: input.orgImageId ?? null,
+/** Un objeto con los mismos campos, y null donde no llegó nada. */
+function missingAsNull<T extends object>(fields: T): { [K in keyof T]-?: Exclude<T[K], undefined> | null } {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value ?? null])) as {
+    [K in keyof T]-?: Exclude<T[K], undefined> | null;
   };
+}
+
+/** Sustituye todos los ajustes (lo que no llega queda vacío); crea la fila (id 1) si no existe. La imagen, si viene, tiene que existir. */
+export async function putSite(ctx: Ctx, input: SiteInput): Promise<AdminSiteOut> {
+  const fields = missingAsNull(siteFields(input));
   const row = await ctx.db.$transaction(async (tx) => {
     if (fields.orgImageId !== null) await assertMediaExists(tx, fields.orgImageId, "orgImageId");
     return tx.siteSettings.upsert({
@@ -342,7 +345,7 @@ export async function getPublicSite(ctx: Ctx): Promise<PublicSiteOut> {
       region: row.region,
       country: row.country,
     },
-    geo: { lat: row.lat, lng: row.lng },
+    geo: row.lat === null || row.lng === null ? null : { lat: row.lat, lng: row.lng },
     phone: row.phone,
     email: row.email,
     bookingEmail: row.bookingEmail,

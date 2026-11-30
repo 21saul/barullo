@@ -45,9 +45,11 @@ export default async function Image() {
         <div style={{ fontSize: 170, fontWeight: 800, letterSpacing: -6, lineHeight: 1 }}>
           BARULLO
         </div>
-        <div style={{ fontSize: 34, color: "#b9a8ff", marginTop: 18, textAlign: "center" }}>
-          {site.tagline}
-        </div>
+        {site.tagline && (
+          <div style={{ fontSize: 34, color: "#b9a8ff", marginTop: 18, textAlign: "center" }}>
+            {site.tagline}
+          </div>
+        )}
         {next && (
           <div
             style={{

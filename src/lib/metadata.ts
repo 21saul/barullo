@@ -11,7 +11,7 @@ export function siteOpenGraph(site: Site): NonNullable<Metadata["openGraph"]> {
     locale: "es_ES",
     url: site.url,
     siteName: site.name,
-    title: `${site.name} · ${site.tagline}`,
-    description: site.shortDescription,
+    title: site.tagline ? `${site.name} · ${site.tagline}` : site.name,
+    ...(site.shortDescription && { description: site.shortDescription }),
   };
 }

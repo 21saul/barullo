@@ -21,7 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: page.seo.title ?? "Contacto",
     description:
       page.seo.description ??
-      `Contacto de Barullo, club de música en ${site.city}: booking, propuestas de noches, prensa y dudas generales.`,
+      (site.city
+        ? `Contacto de Barullo, club de música en ${site.city}: booking, propuestas de noches, prensa y dudas generales.`
+        : "Contacto de Barullo, club de música: booking, propuestas de noches, prensa y dudas generales."),
     alternates: { canonical: "/contacto" },
     openGraph: {
       title: page.seo.ogTitle ?? "Contacto · Barullo Vigo",
@@ -34,15 +36,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Via = { icon: IconName; title: string; text: string; href: string; cta: string; external?: boolean };
 
-/** A quién escribir según lo que necesites. */
+/** A quién escribir según lo que necesites. Una vía por correo solo sale si el club tiene ese correo. */
 const vias = (site: Site): Via[] => [
-  {
-    icon: "Headphones",
-    title: "Booking",
-    text: "Artistas y agencias. Manda enlaces a tu música, no archivos.",
-    href: `mailto:${site.bookingEmail}`,
-    cta: site.bookingEmail,
-  },
+  ...(site.bookingEmail
+    ? [
+        {
+          icon: "Headphones",
+          title: "Booking",
+          text: "Artistas y agencias. Manda enlaces a tu música, no archivos.",
+          href: `mailto:${site.bookingEmail}`,
+          cta: site.bookingEmail,
+        } satisfies Via,
+      ]
+    : []),
   {
     icon: "Megaphone",
     title: "Propón una noche",
@@ -50,13 +56,17 @@ const vias = (site: Site): Via[] => [
     href: "/eventos-privados",
     cta: "Ver cómo funciona",
   },
-  {
-    icon: "Mail",
-    title: "General y prensa",
-    text: "Dudas, acreditaciones, objetos perdidos y todo lo demás.",
-    href: `mailto:${site.email}`,
-    cta: site.email,
-  },
+  ...(site.email
+    ? [
+        {
+          icon: "Mail",
+          title: "General y prensa",
+          text: "Dudas, acreditaciones, objetos perdidos y todo lo demás.",
+          href: `mailto:${site.email}`,
+          cta: site.email,
+        } satisfies Via,
+      ]
+    : []),
 ];
 
 /** Las vías de la API; una sin enlace lo toma del sitio según su `key`, y si no lo hay, no se pinta. */
@@ -64,14 +74,14 @@ function viasDe(site: Site, page: PageContent): Via[] {
   const bloques = blocksOf(page, "vias");
   if (!bloques.length) return vias(site);
   const reserva = vias(site);
-  const correos: Record<string, string> = { booking: site.bookingEmail, general: site.email };
+  const correos: Record<string, string | null> = { booking: site.bookingEmail, general: site.email };
   return bloques.flatMap((b, i) => {
     const correo = b.key ? correos[b.key] : undefined;
     const href = b.href || (correo ? `mailto:${correo}` : "");
     if (!href) return [];
     return [
       {
-        icon: iconNameOr(b.icon, (reserva[i] ?? reserva[0]).icon),
+        icon: iconNameOr(b.icon, (reserva[i] ?? reserva[0])?.icon ?? "Mail"),
         title: b.title ?? "",
         text: b.text ?? "",
         href,
@@ -86,6 +96,10 @@ export default async function ContactoPage() {
   const [site, page] = await Promise.all([getSite(), getPage("contacto")]);
   const instagram = site.socials.instagram;
   const viasPintadas = viasDe(site, page);
+  // «Calle, código postal ciudad», con lo que haya.
+  const direccion = [site.address.street, [site.address.postalCode, site.address.city].filter(Boolean).join(" ")]
+    .filter(Boolean)
+    .join(", ");
   const mensaje = sectionOf(page, "o-dejanos-un-mensaje");
   const bAsuntos = blocksOf(page, "asuntos").flatMap((b) => (b.title ? [b.title] : []));
   return (
@@ -188,23 +202,31 @@ export default async function ContactoPage() {
                 "Elige el asunto y llegará a la persona que lo lleva. Respondemos en 24 a 48 horas laborables."}
             </p>
             <SelloMedalla id="contacto" className="mt-8 size-32 -rotate-6 sm:size-40" />
-            {/* NAP: debe coincidir con la ficha de Google Business. */}
-            <address className="mt-8 space-y-3 text-sm font-semibold not-italic text-ash">
-              <p className="flex items-start gap-3">
-                <Icon name="Clock3" size={17} className="mt-0.5 shrink-0 text-acid" />
-                {site.openingHoursText}
-              </p>
-              <p className="flex items-start gap-3">
-                <Icon name="MapPin" size={17} className="mt-0.5 shrink-0 text-acid" />
-                {site.address.street}, {site.address.postalCode} {site.address.city}
-              </p>
-              <p className="flex items-start gap-3">
-                <Icon name="Phone" size={17} className="mt-0.5 shrink-0 text-acid" />
-                <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-milk">
-                  {site.phone}
-                </a>
-              </p>
-            </address>
+            {/* NAP: debe coincidir con la ficha de Google Business. Cada dato sale solo si el club lo tiene. */}
+            {(site.openingHoursText || direccion || site.phone) && (
+              <address className="mt-8 space-y-3 text-sm font-semibold not-italic text-ash">
+                {site.openingHoursText && (
+                  <p className="flex items-start gap-3">
+                    <Icon name="Clock3" size={17} className="mt-0.5 shrink-0 text-acid" />
+                    {site.openingHoursText}
+                  </p>
+                )}
+                {direccion && (
+                  <p className="flex items-start gap-3">
+                    <Icon name="MapPin" size={17} className="mt-0.5 shrink-0 text-acid" />
+                    {direccion}
+                  </p>
+                )}
+                {site.phone && (
+                  <p className="flex items-start gap-3">
+                    <Icon name="Phone" size={17} className="mt-0.5 shrink-0 text-acid" />
+                    <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-milk">
+                      {site.phone}
+                    </a>
+                  </p>
+                )}
+              </address>
+            )}
           </div>
           <ContactForm asuntos={bAsuntos.length ? bAsuntos : undefined} />
         </div>

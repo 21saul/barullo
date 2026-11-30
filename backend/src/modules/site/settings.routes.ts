@@ -76,8 +76,8 @@ export const settingsAdminRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: [ADMIN_TAG],
         summary: "Sustituye los ajustes del sitio",
         description:
-          "Sustituye todos los ajustes: lleva todos los campos de la tabla; taxId, registryInfo y orgImageId valen " +
-          "null si faltan. orgImage y updatedAt, que devuelve el GET, son de solo lectura y se rechazan. Para cambiar " +
+          "Sustituye todos los ajustes. Ningún campo es obligatorio: el que falta, llega null o llega vacío se guarda " +
+          "como null, y la web no enseña ese dato. orgImage y updatedAt, que devuelve el GET, son de solo lectura y se rechazan. Para cambiar " +
           "un solo dato está PATCH /admin/site. Crea los ajustes si no existen. orgImageId tiene que ser una imagen que exista. Avisa a la web también de los legales: " +
           "sus textos públicos se resuelven con estos ajustes.",
         body: siteInputSchema,

@@ -389,7 +389,7 @@ function editor(ctx, id, data) {
       mount(status, banner("info", [h("strong", "Noche nueva"), "Se guarda como borrador. No se ve en la web hasta que la publiques."]));
       return;
     }
-    const publicUrl = `${String(site.url).replace(/\/+$/, "")}/eventos/${event.slug}`;
+    const publicUrl = `${String(site.url ?? "").replace(/\/+$/, "")}/eventos/${event.slug}`;
     const seeIt = linkButton("Ver en la web", publicUrl, { size: "sm", icon: "external", external: true });
     if (!event.isPublished) {
       mount(
@@ -545,7 +545,7 @@ function editor(ctx, id, data) {
       isNew
         ? null
         : fields.text(form, "slug", "Dirección en la web", {
-            hint: `${String(site.url).replace(/\/+$/, "")}/eventos/… Solo minúsculas, números y guiones. Si la cambias, los enlaces ya compartidos dejan de funcionar.`,
+            hint: `${String(site.url ?? "").replace(/\/+$/, "")}/eventos/… Solo minúsculas, números y guiones. Si la cambias, los enlaces ya compartidos dejan de funcionar.`,
             autocapitalize: "off",
           }),
     ),

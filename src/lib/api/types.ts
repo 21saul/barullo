@@ -126,30 +126,36 @@ export interface ApiOpeningHoursGroup {
 
 /** backend/src/modules/site/settings.schemas.ts · publicSiteSchema */
 export interface ApiSite {
-  name: string;
-  legalName: string;
-  url: string;
-  city: string;
-  region: string;
-  country: string;
-  locale: string;
-  tagline: string;
-  shortDescription: string;
-  address: { street: string; postalCode: string; city: string; region: string; country: string };
-  geo: { lat: number; lng: number };
-  phone: string;
-  email: string;
-  bookingEmail: string;
-  privateEmail: string;
+  name: string | null;
+  legalName: string | null;
+  url: string | null;
+  city: string | null;
+  region: string | null;
+  country: string | null;
+  locale: string | null;
+  tagline: string | null;
+  shortDescription: string | null;
+  address: {
+    street: string | null;
+    postalCode: string | null;
+    city: string | null;
+    region: string | null;
+    country: string | null;
+  };
+  geo: { lat: number; lng: number } | null;
+  phone: string | null;
+  email: string | null;
+  bookingEmail: string | null;
+  privateEmail: string | null;
   openingHours: ApiOpeningHoursGroup[];
-  openingHoursText: string;
-  capacity: number;
-  minAge: number;
+  openingHoursText: string | null;
+  capacity: number | null;
+  minAge: number | null;
   socials: Partial<Record<SocialNetwork, string>>;
-  defaultTicketProvider: TicketProvider;
+  defaultTicketProvider: TicketProvider | null;
   taxId: string | null;
   registryInfo: string | null;
-  priceRange: string;
+  priceRange: string | null;
   orgImage: ApiMedia | null;
   socialLinks: { network: SocialNetwork; label: string; url: string }[];
   nav: Record<MenuKey, ApiNavLink[]>;

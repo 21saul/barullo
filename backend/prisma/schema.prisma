@@ -208,30 +208,30 @@ model Photo {
 /// Una sola fila, siempre con id 1.
 model SiteSettings {
   id                    Int      @id @default(autoincrement())
-  name                  String
-  legalName             String
-  city                  String
-  region                String
-  country               String
-  locale                String
-  tagline               String
+  name                  String?
+  legalName             String?
+  city                  String?
+  region                String?
+  country               String?
+  locale                String?
+  tagline               String?
   taxId                 String?
   registryInfo          String? // @texto largo
-  url                   String // @texto url
-  shortDescription      String // @texto largo
-  street                String
-  postalCode            String
-  lat                   Float
-  lng                   Float
-  phone                 String
-  email                 String
-  bookingEmail          String
-  privateEmail          String
-  openingHoursText      String
-  capacity              Int
-  minAge                Int
-  defaultTicketProvider String
-  priceRange            String
+  url                   String? // @texto url
+  shortDescription      String? // @texto largo
+  street                String?
+  postalCode            String?
+  lat                   Float?
+  lng                   Float?
+  phone                 String?
+  email                 String?
+  bookingEmail          String?
+  privateEmail          String?
+  openingHoursText      String?
+  capacity              Int?
+  minAge                Int?
+  defaultTicketProvider String?
+  priceRange            String?
   orgImageId            Int?
   orgImage              Media?   @relation("SiteOrgImage", fields: [orgImageId], references: [id], onDelete: Restrict)
   createdAt             DateTime @default(now())

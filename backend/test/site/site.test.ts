@@ -397,12 +397,33 @@ describe("sitio: PATCH /admin/site", () => {
     assertFieldError(await patchSite({ orgImageId: 999_999 }), "orgImageId", "No existe esa imagen.");
   });
 
-  test("un campo desconocido, un correo malo o name: null dan 400 y no cambian nada", async () => {
+  test("cualquier dato se vacía con null o con un texto vacío, y la lectura pública lo da como null", async () => {
+    await seedSite(t.db);
+    const cleared = (
+      await patchSite({ name: null, phone: "", street: "  ", email: null, lat: null, capacity: null, minAge: null, defaultTicketProvider: null })
+    ).json<AdminSiteOut>();
+    assert.equal(cleared.name, null);
+    assert.equal(cleared.phone, null);
+    assert.equal(cleared.street, null);
+    assert.equal(cleared.email, null);
+    assert.equal(cleared.lat, null);
+    assert.equal(cleared.capacity, null);
+    assert.equal(cleared.minAge, null);
+    assert.equal(cleared.defaultTicketProvider, null);
+    assert.equal(cleared.city, SITE.city, "lo que no llega no se toca");
+    const site = (await t.app.inject({ method: "GET", url: PUBLIC_SITE })).json<PublicSiteOut>();
+    assert.equal(site.name, null);
+    assert.equal(site.phone, null);
+    assert.equal(site.address.street, null);
+    assert.equal(site.geo, null, "sin latitud no hay punto en el mapa");
+    assert.equal(site.defaultTicketProvider, null);
+  });
+
+  test("un campo desconocido o un correo malo dan 400 y no cambian nada", async () => {
     await seedSite(t.db);
     const before = await t.db.siteSettings.findUnique({ where: { id: 1 } });
     assertFieldError(await patchSite({ phone: "1", web: "x" }), "_");
     assertFieldError(await patchSite({ phone: "1", email: "no-es-correo" }), "email", "No es un correo válido.");
-    assertFieldError(await patchSite({ phone: "1", name: null }), "name");
     assertFieldError(await patchSite({ updatedAt: "2026-01-01T00:00:00Z" }), "_");
     assert.deepEqual(await t.db.siteSettings.findUnique({ where: { id: 1 } }), before);
   });
@@ -452,7 +473,6 @@ describe("sitio: validaciones (criterio 8)", () => {
     { field: "capacity", value: 400.5, message: "Tiene que ser un número entero de 0 a 2147483647." },
     { field: "minAge", value: 100, message: "Tiene que ser un número entero de 0 a 99." },
     { field: "priceRange", value: "€€€€€€€€€€€", message: "Como mucho 10 caracteres." },
-    { field: "name", value: "", message: "No puede estar vacío." },
     { field: "tagline", value: "Dos\nlíneas", message: "Tiene que ser una sola línea." },
     { field: "orgImageId", value: 0, message: "Tiene que ser un identificador: un número entero positivo." },
   ];
@@ -479,11 +499,20 @@ describe("sitio: validaciones (criterio 8)", () => {
     });
   });
 
-  test("PUT /admin/site rechaza un cuerpo al que le falta un campo obligatorio", async () => {
-    const { name: _name, ...withoutName } = SITE_INPUT;
-    await assertSiteUnchanged(async () => {
-      assertFieldError(await putSite(withoutName), "name");
-    });
+  test("PUT /admin/site admite un cuerpo vacío: todos los datos quedan sin rellenar", async () => {
+    const empty = await createTestApp({ now: "2026-11-24T12:00:00Z" });
+    try {
+      const headers = await authHeader(empty, "editor");
+      const response = await empty.app.inject({ method: "PUT", url: ADMIN_SITE, headers, payload: {} });
+      assert.equal(response.statusCode, 200, response.body);
+      const { updatedAt: _updatedAt, ...fields } = response.json<AdminSiteOut>();
+      for (const [field, value] of Object.entries(fields)) assert.equal(value, null, field);
+      const site = await empty.app.inject({ method: "GET", url: PUBLIC_SITE });
+      assert.equal(site.statusCode, 200, site.body);
+      assert.equal(site.json<PublicSiteOut>().phone, null);
+    } finally {
+      await empty.close();
+    }
   });
 
   test("PUT /admin/site/hours rechaza horas que no son HH:MM, sin cambiar el horario", async () => {

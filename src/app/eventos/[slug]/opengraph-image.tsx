@@ -115,7 +115,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   ]
     .filter(Boolean)
     .join(" · ");
-  const wordmark = `Barullo · ${site.city}`;
+  const wordmark = site.city ? `Barullo · ${site.city}` : "Barullo";
   // En español sólo va en mayúscula la primera letra, no cada palabra: por eso
   // se capitaliza aquí y no con `textTransform: capitalize`.
   const fecha = longDate(event.date);

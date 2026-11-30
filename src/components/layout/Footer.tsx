@@ -38,8 +38,8 @@ export async function Footer() {
    * club, no una discoteca, y el sitio de cada noche va en la ficha del evento.
    */
   const info: Info[] = [
-    { icon: "ShieldCheck", label: "Acceso", value: `Mayores de ${site.minAge}, con DNI` },
-    { icon: "Mail", label: "Correo", value: site.email, href: `mailto:${site.email}` },
+    ...(site.minAge === null ? [] : [{ icon: "ShieldCheck", label: "Acceso", value: `Mayores de ${site.minAge}, con DNI` } satisfies Info]),
+    ...(site.email ? [{ icon: "Mail", label: "Correo", value: site.email, href: `mailto:${site.email}` } satisfies Info] : []),
   ];
   const legal = site.nav["footer-legal"];
 
@@ -51,11 +51,13 @@ export async function Footer() {
         {/* Móvil y tableta: todo en columna, centrado y a todo el ancho. */}
         <div className="flex flex-col gap-6 px-4 pb-6 pt-8 sm:px-8 lg:hidden">
           <Stamps className="justify-center" />
-          <ul className="divide-y divide-rule rounded-md bg-slate px-4">
-            {info.map((i) => (
-              <InfoItem key={i.label} item={i} className="py-3.5" />
-            ))}
-          </ul>
+          {info.length > 0 && (
+            <ul className="divide-y divide-rule rounded-md bg-slate px-4">
+              {info.map((i) => (
+                <InfoItem key={i.label} item={i} className="py-3.5" />
+              ))}
+            </ul>
+          )}
           {socials.length > 0 && (
             // Cuatro redes, cuatro columnas. Si en los ajustes se desactiva alguna, las que queden se reparten el ancho.
             <ul
@@ -151,7 +153,8 @@ function LegalLinks({ links, className = "" }: { links: NavLink[]; className?: s
 function Copyright({ site, className = "" }: { site: Pick<Site, "legalName" | "city">; className?: string }) {
   return (
     <p className={className}>
-      © {yearOf(new Date())} {site.legalName}, {site.city}.
+      © {yearOf(new Date())} {site.legalName}
+      {site.city ? `, ${site.city}` : ""}.
     </p>
   );
 }

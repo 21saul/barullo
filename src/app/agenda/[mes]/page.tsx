@@ -44,11 +44,13 @@ export async function generateMetadata({
 
   return {
     title: `Eventos en ${Label}`,
-    description: `Agenda de Barullo en ${site.city} para ${label}: conciertos, sesiones, line-up completo, horarios y entradas.`,
+    description: `Agenda de Barullo${site.city ? ` en ${site.city}` : ""} para ${label}: conciertos, sesiones, line-up completo, horarios y entradas.`,
     alternates: { canonical: `/agenda/${mes}` },
     openGraph: {
       title: `Eventos en ${Label} · Barullo Vigo`,
-      description: `Qué hacer en ${site.city} en ${label}: la agenda completa de Barullo.`,
+      description: site.city
+        ? `Qué hacer en ${site.city} en ${label}: la agenda completa de Barullo.`
+        : `La agenda completa de Barullo en ${label}.`,
       url: `/agenda/${mes}`,
     },
   };
@@ -85,12 +87,12 @@ export default async function MesPage({ params }: PageProps<"/agenda/[mes]">) {
         scene={cabina ? <StillHero backdrop={AGENDA_CABINA} /> : undefined}
         compact={cabina}
         alt={cabina ? AGENDA_CABINA.alt : "Los carteles de las próximas noches de Barullo pegados en una pared, bajo el neón rojo del club"}
-        eyebrow={`Agenda · ${site.city}`}
+        eyebrow={site.city ? `Agenda · ${site.city}` : "Agenda"}
         title={Label}
         titleClassName="text-[clamp(3.5rem,15vw,9.5rem)]"
         lead={
           <p>
-            {events.length} {events.length === 1 ? "fecha" : "fechas"} en Barullo, {site.city}.
+            {events.length} {events.length === 1 ? "fecha" : "fechas"} en Barullo{site.city ? `, ${site.city}` : ""}.
           </p>
         }
       >

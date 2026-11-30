@@ -4,8 +4,10 @@ import type { ClubEvent, FaqItem, Site } from "@/lib/types";
 /** URL absoluta de una ruta de la web. Una URL que ya es absoluta (una imagen de la API) se queda como está. */
 const abs = (path: string, site: Pick<Site, "url">) => new URL(path, site.url).toString();
 
-/** NightClub hereda de LocalBusiness: es el tipo correcto para SEO local. */
+/** NightClub hereda de LocalBusiness: es el tipo correcto para SEO local. Un dato que el club no tiene no sale. */
 export function organizationJsonLd(site: Site) {
+  const { street, postalCode, city, region, country } = site.address;
+  const hasAddress = Boolean(street || postalCode || city || region || country);
   return {
     "@context": "https://schema.org",
     "@type": "NightClub",
@@ -13,28 +15,30 @@ export function organizationJsonLd(site: Site) {
     name: site.name,
     legalName: site.legalName,
     url: site.url,
-    description: site.shortDescription,
-    telephone: site.phone,
-    email: site.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      postalCode: site.address.postalCode,
-      addressLocality: site.address.city,
-      addressRegion: site.address.region,
-      addressCountry: site.address.country,
-    },
-    geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng },
+    ...(site.shortDescription && { description: site.shortDescription }),
+    ...(site.phone && { telephone: site.phone }),
+    ...(site.email && { email: site.email }),
+    ...(hasAddress && {
+      address: {
+        "@type": "PostalAddress",
+        ...(street && { streetAddress: street }),
+        ...(postalCode && { postalCode }),
+        ...(city && { addressLocality: city }),
+        ...(region && { addressRegion: region }),
+        ...(country && { addressCountry: country }),
+      },
+    }),
+    ...(site.geo && { geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng } }),
     openingHoursSpecification: site.openingHours.map((h) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: h.days,
       opens: h.opens,
       closes: h.closes,
     })),
-    maximumAttendeeCapacity: site.capacity,
+    ...(site.capacity !== null && { maximumAttendeeCapacity: site.capacity }),
     sameAs: Object.values(site.socials),
     ...(site.orgImage && { image: abs(site.orgImage.src, site) }),
-    priceRange: site.priceRange,
+    ...(site.priceRange && { priceRange: site.priceRange }),
   };
 }
 

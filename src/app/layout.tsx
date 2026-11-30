@@ -47,10 +47,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(site.url),
     title: {
-      default: `${site.name} · ${site.tagline}`,
+      default: site.tagline ? `${site.name} · ${site.tagline}` : site.name,
       template: `%s · ${site.name} Vigo`,
     },
-    description: site.shortDescription,
+    ...(site.shortDescription && { description: site.shortDescription }),
     applicationName: site.name,
     keywords: [
       "club Vigo",
@@ -101,7 +101,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     return href ? [{ href, label, icon }] : [];
   });
   const menuNote =
-    sectionOf(global, "menu-movil").text ?? `Jueves a sábado, de 23:59 al cierre. Solo mayores de ${site.minAge}.`;
+    sectionOf(global, "menu-movil").text ??
+    (site.minAge === null
+      ? "Jueves a sábado, de 23:59 al cierre."
+      : `Jueves a sábado, de 23:59 al cierre. Solo mayores de ${site.minAge}.`);
 
   return (
     // data-scroll-behavior: con `scroll-behavior: smooth` en el html, Next 16 sólo desactiva el scroll suave mientras

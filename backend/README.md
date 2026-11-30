@@ -145,6 +145,8 @@ curl -s -X PATCH $API/admin/site -H "$AUTH" -H 'content-type: application/json' 
 ```
 
 `PUT /admin/site` los sustituye todos de una vez (sin `orgImage` ni `updatedAt`, que son de solo lectura).
+Ningún dato del sitio es obligatorio: uno que falta, o que llega `null` o vacío, se guarda como `null`; la lectura
+pública lo devuelve `null` y la web no lo enseña (`geo` es `null` si falta la latitud o la longitud).
 
 **Añadir una pregunta a la FAQ de entradas** (la lista del grupo, entera; cada elemento, solo `question` y
 `answer`)

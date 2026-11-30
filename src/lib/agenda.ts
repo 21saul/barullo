@@ -40,7 +40,17 @@ export interface Place {
  */
 export function placeOf(event: Pick<ClubEvent, "venue">, site: Pick<Site, "name" | "address">): Place {
   const venue = event.venue;
-  if (!venue) return { name: site.name, ...site.address };
+  if (!venue) {
+    const { street, postalCode, city, region, country } = site.address;
+    return {
+      name: site.name,
+      ...(street && { street }),
+      ...(postalCode && { postalCode }),
+      ...(city && { city }),
+      ...(region && { region }),
+      ...(country && { country }),
+    };
+  }
   return {
     name: venue.name,
     ...(venue.street && { street: venue.street }),

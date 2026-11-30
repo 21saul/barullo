@@ -34,7 +34,7 @@ export async function generateMetadata({
   const lineup = event.lineup.map((a) => a.name).join(", ");
   const description =
     event.tagline ??
-    `${lineup} en Barullo, ${site.city}. ${longDate(event.date)}, ${event.room}.`;
+    `${lineup} en Barullo${site.city ? `, ${site.city}` : ""}. ${longDate(event.date)}, ${event.room}.`;
 
   return {
     title: event.title,

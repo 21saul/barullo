@@ -1,5 +1,6 @@
 @echo off
 rem Arranca el backend (API + panel de administracion) y la web, cada uno en su ventana.
+rem Antes de arrancar el backend aplica las migraciones pendientes de la base de datos.
 rem Para pararlos, cierra las dos ventanas.
 setlocal
 set "RAIZ=%~dp0"
@@ -12,7 +13,7 @@ if not exist "%NODE_BACKEND%\node.exe" (
   exit /b 1
 )
 
-start "Barullo - backend (API + panel)" /D "%RAIZ%backend" cmd /k "set "PATH=%NODE_BACKEND%;%PATH%" && npm run dev"
+start "Barullo - backend (API + panel)" /D "%RAIZ%backend" cmd /k "set "PATH=%NODE_BACKEND%;%PATH%" && npm run db:deploy && npm run dev"
 
 rem Unos segundos de ventaja al backend: la web le pide el contenido al arrancar.
 timeout /t 5 /nobreak >nul

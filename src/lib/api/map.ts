@@ -1,5 +1,6 @@
 import "server-only";
 
+import { SITE } from "@/content/site";
 import type {
   Album,
   Artist,
@@ -111,20 +112,24 @@ function toNavLink(link: ApiNavLink): NavLink {
   return { href: link.href, label: link.label, ...(link.description !== null && { description: link.description }) };
 }
 
-/** Sitio. */
+/**
+ * Sitio. Un dato sin rellenar llega `null` y así sigue: la web no lo enseña. Los cuatro que la web necesita para
+ * funcionar (nombre, razón social, dirección de la web e idioma) usan los de la web si faltan.
+ */
 export function toSite(site: ApiSite): Site {
+  const name = site.name ?? SITE.name;
   return {
-    name: site.name,
-    legalName: site.legalName,
-    url: site.url,
+    name,
+    legalName: site.legalName ?? name,
+    url: site.url ?? SITE.url,
     city: site.city,
     region: site.region,
     country: site.country,
-    locale: site.locale,
+    locale: site.locale ?? SITE.locale,
     tagline: site.tagline,
     shortDescription: site.shortDescription,
     address: { ...site.address },
-    geo: { lat: site.geo.lat, lng: site.geo.lng },
+    geo: site.geo === null ? null : { lat: site.geo.lat, lng: site.geo.lng },
     phone: site.phone,
     email: site.email,
     bookingEmail: site.bookingEmail,

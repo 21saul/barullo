@@ -55,7 +55,7 @@ async function failureMessage(): Promise<string> {
   const base = "No hemos podido enviarlo. Inténtalo de nuevo en unos minutos";
   try {
     const site = await getSite();
-    return `${base} o escríbenos a ${site.email}.`;
+    return site.email ? `${base} o escríbenos a ${site.email}.` : `${base}.`;
   } catch {
     return `${base}.`;
   }

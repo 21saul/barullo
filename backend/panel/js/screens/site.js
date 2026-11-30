@@ -42,6 +42,28 @@ export function webHubScreen() {
 // ───────────────────────────────────── Datos del club ──────────────────────────────────────
 
 /** Los campos de los ajustes que se editan aquí, con las claves de la API. */
+const SITE_TEXT_KEYS = new Set([
+  "name",
+  "tagline",
+  "shortDescription",
+  "street",
+  "postalCode",
+  "city",
+  "region",
+  "country",
+  "phone",
+  "email",
+  "bookingEmail",
+  "privateEmail",
+  "openingHoursText",
+  "priceRange",
+  "legalName",
+  "taxId",
+  "registryInfo",
+  "url",
+  "locale",
+]);
+
 const SITE_KEYS = [
   "name",
   "tagline",
@@ -71,11 +93,8 @@ const SITE_KEYS = [
 ];
 
 function siteValues(site) {
-  const values = Object.fromEntries(SITE_KEYS.map((key) => [key, site[key]]));
-  // Los que admiten null se editan como texto vacío; la API guarda un texto vacío como null.
-  values.taxId = site.taxId ?? "";
-  values.registryInfo = site.registryInfo ?? "";
-  return values;
+  // Ningún dato es obligatorio. Un texto sin rellenar se edita como texto vacío; la API lo guarda como null.
+  return Object.fromEntries(SITE_KEYS.map((key) => [key, SITE_TEXT_KEYS.has(key) ? (site[key] ?? "") : site[key]]));
 }
 
 export function siteSettingsScreen(ctx) {
@@ -113,7 +132,7 @@ export function siteSettingsScreen(ctx) {
           fields.text(form, "url", "Dirección de la web", {
             type: "url",
             inputMode: "url",
-            hint: "La dirección principal, empezando por https://. Con ella se forman los enlaces que se comparten y los que leen los buscadores. Cámbiala solo si cambia el dominio.",
+            hint: "La dirección principal, empezando por https://. Con ella se forman los enlaces que se comparten y los que leen los buscadores. Cámbiala solo si cambia el dominio. Vacía, la web usa la suya de siempre y los botones «Ver en la web» de este panel no funcionan.",
           }),
           fields.text(form, "locale", "Idioma y país", {
             hint: "En código: es-ES es castellano de España. Lo leen los buscadores.",
@@ -133,7 +152,7 @@ export function siteSettingsScreen(ctx) {
           },
         },
         card(
-          { title: "El club", hint: "Cómo se presenta el club en la web y en los buscadores." },
+          { title: "El club", hint: "Cómo se presenta el club en la web y en los buscadores. Ningún dato de esta pantalla es obligatorio: lo que dejes vacío, la web no lo enseña." },
           fields.text(form, "name", "Nombre", { hint: "El nombre del club tal como se lee en la web." }),
           fields.text(form, "tagline", "Lema", { hint: "Una frase corta que acompaña al nombre." }),
           fields.area(form, "shortDescription", "Descripción breve", {
@@ -195,6 +214,7 @@ export function siteSettingsScreen(ctx) {
               hint: "Para Google: de € (barato) a €€€€ (caro), o una horquilla corta como «10-20 €».",
             }),
             fields.select(form, "defaultTicketProvider", "Dónde se venden las entradas", optionsOf(meta.lists.ticketProviders, TICKET_PROVIDER), {
+              empty: "Sin elegir",
               hint: "La que sale ya elegida en cada noche nueva.",
             }),
           ),
@@ -202,9 +222,8 @@ export function siteSettingsScreen(ctx) {
         card(
           { title: "Datos legales", hint: "Los de la empresa que lleva el club. Salen en el aviso legal y en la política de privacidad." },
           fields.text(form, "legalName", "Razón social", { hint: "El nombre de la empresa tal como figura en el registro." }),
-          fields.text(form, "taxId", "CIF o NIF", { optional: true }),
+          fields.text(form, "taxId", "CIF o NIF"),
           fields.area(form, "registryInfo", "Datos del registro", {
-            optional: true,
             rows: 2,
             hint: "Registro Mercantil, tomo, folio y hoja, si los tiene.",
           }),

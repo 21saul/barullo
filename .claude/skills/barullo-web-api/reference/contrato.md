@@ -116,30 +116,32 @@ export interface Site {
   name: string;
   legalName: string;
   url: string;
-  city: string;
-  region: string;
-  country: string;
+  // Ningún dato del club es obligatorio: uno sin rellenar llega null y la web no lo enseña. Solo name, legalName,
+  // url y locale vienen siempre (si faltan en la API, valen los de la web).
+  city: string | null;
+  region: string | null;
+  country: string | null;
   locale: string;
-  tagline: string;
-  shortDescription: string;
-  address: { street: string; postalCode: string; city: string; region: string; country: string };
-  geo: { lat: number; lng: number };
-  phone: string;
-  email: string;
-  bookingEmail: string;
-  privateEmail: string;
+  tagline: string | null;
+  shortDescription: string | null;
+  address: { street: string | null; postalCode: string | null; city: string | null; region: string | null; country: string | null };
+  geo: { lat: number; lng: number } | null;
+  phone: string | null;
+  email: string | null;
+  bookingEmail: string | null;
+  privateEmail: string | null;
   openingHours: { days: string[]; opens: string; closes: string }[];
-  openingHoursText: string;
-  capacity: number;
-  minAge: number;
+  openingHoursText: string | null;
+  capacity: number | null;
+  minAge: number | null;
   /** La URL de cada red activa. Una red desactivada no está: hay que contar con que falte. */
   socials: Partial<Record<SocialNetwork, string>>;
   /** Las redes activas, en su orden, con su etiqueta. */
   socialLinks: { network: SocialNetwork; label: string; url: string }[];
-  defaultTicketProvider: TicketProvider;
+  defaultTicketProvider: TicketProvider | null;
   taxId: string | null;
   registryInfo: string | null;
-  priceRange: string;
+  priceRange: string | null;
   /** Imagen del club para buscadores. */
   orgImage: Photo | null;
   /** Los cinco menús, siempre presentes aunque estén vacíos. */
@@ -352,30 +354,32 @@ export interface Site {
   name: string;
   legalName: string;
   url: string;
-  city: string;
-  region: string;
-  country: string;
+  // Ningún dato del club es obligatorio: uno sin rellenar llega null y la web no lo enseña. Solo name, legalName,
+  // url y locale vienen siempre (si faltan en la API, valen los de la web).
+  city: string | null;
+  region: string | null;
+  country: string | null;
   locale: string;
-  tagline: string;
-  shortDescription: string;
-  address: { street: string; postalCode: string; city: string; region: string; country: string };
-  geo: { lat: number; lng: number };
-  phone: string;
-  email: string;
-  bookingEmail: string;
-  privateEmail: string;
+  tagline: string | null;
+  shortDescription: string | null;
+  address: { street: string | null; postalCode: string | null; city: string | null; region: string | null; country: string | null };
+  geo: { lat: number; lng: number } | null;
+  phone: string | null;
+  email: string | null;
+  bookingEmail: string | null;
+  privateEmail: string | null;
   openingHours: { days: string[]; opens: string; closes: string }[];
-  openingHoursText: string;
-  capacity: number;
-  minAge: number;
+  openingHoursText: string | null;
+  capacity: number | null;
+  minAge: number | null;
   /** La URL de cada red activa. Una red desactivada no está: hay que contar con que falte. */
   socials: Partial<Record<SocialNetwork, string>>;
   /** Las redes activas, en su orden, con su etiqueta. */
   socialLinks: { network: SocialNetwork; label: string; url: string }[];
-  defaultTicketProvider: TicketProvider;
+  defaultTicketProvider: TicketProvider | null;
   taxId: string | null;
   registryInfo: string | null;
-  priceRange: string;
+  priceRange: string | null;
   /** Imagen del club para buscadores. */
   orgImage: Photo | null;
   /** Los cinco menús, siempre presentes aunque estén vacíos. */

@@ -49,7 +49,7 @@ export async function HeroRiad() {
   return (
     <section aria-labelledby="hero-titulo" className="relative bg-void">
       <h1 id="hero-titulo" className="sr-only">
-        {site.name} · {site.tagline}
+        {site.tagline ? `${site.name} · ${site.tagline}` : site.name}
       </h1>
       <div
         data-riad-stage=""

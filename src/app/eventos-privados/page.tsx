@@ -137,10 +137,16 @@ export default async function EventosPrivadosPage() {
               {idea.title ?? "Cuéntanos tu idea"}
             </h2>
             <p className="mt-4 leading-relaxed text-ash">
-              {idea.text ?? "Con una fecha aproximada y un par de enlaces nos basta para empezar. También por correo:"}{" "}
-              <a href={`mailto:${site.bookingEmail}`} className="font-bold text-acid hover:text-milk">
-                {site.bookingEmail}
-              </a>
+              {site.bookingEmail ? (
+                <>
+                  {idea.text ?? "Con una fecha aproximada y un par de enlaces nos basta para empezar. También por correo:"}{" "}
+                  <a href={`mailto:${site.bookingEmail}`} className="font-bold text-acid hover:text-milk">
+                    {site.bookingEmail}
+                  </a>
+                </>
+              ) : (
+                (idea.text ?? "Con una fecha aproximada y un par de enlaces nos basta para empezar.")
+              )}
             </p>
             <SelloMedalla
               id="propon"

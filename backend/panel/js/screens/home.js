@@ -146,7 +146,7 @@ export function homeScreen() {
             )
           : card({ class: "card-flush" }, data.upcoming.slice(0, UPCOMING_SHOWN).map((event) => eventRow(event))),
 
-        h(
+        !data.site.url ? null : h(
           "p.muted.small",
           "La web pública: ",
           h("a", { href: data.site.url, target: "_blank", rel: "noopener noreferrer" }, String(data.site.url).replace(/^https?:\/\//, "")),

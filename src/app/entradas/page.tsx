@@ -94,11 +94,13 @@ export default async function EntradasPage() {
         lead={
           page.hero.lead ? (
             <p lang={page.hero.leadLang ?? undefined}>{page.hero.lead}</p>
-          ) : (
+          ) : site.city ? (
             <p>
               Dónde se compran, cómo funcionan las listas y qué te van a pedir en la puerta de la sala en{" "}
               {site.city}.
             </p>
+          ) : (
+            <p>Dónde se compran, cómo funcionan las listas y qué te van a pedir en la puerta de la sala.</p>
           )
         }
       >

@@ -72,7 +72,7 @@ export default async function AgendaPage() {
         scene={cabina ? <StillHero backdrop={AGENDA_CABINA} /> : undefined}
         compact={cabina}
         alt={cabina ? AGENDA_CABINA.alt : "Los carteles de las próximas noches de Barullo pegados en una pared, bajo el neón rojo del club"}
-        eyebrow={page.hero.eyebrow ?? `${site.city} · jueves a sábado`}
+        eyebrow={page.hero.eyebrow ?? (site.city ? `${site.city} · jueves a sábado` : "Jueves a sábado")}
         title={page.hero.title ?? "Agenda"}
         lead={
           <p>

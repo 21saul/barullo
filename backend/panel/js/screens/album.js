@@ -518,7 +518,7 @@ function album(ctx, initialEvent, site) {
   }
 
   function paintStatus() {
-    const publicUrl = `${String(site.url).replace(/\/+$/, "")}/galeria/${event.slug}`;
+    const publicUrl = `${String(site.url ?? "").replace(/\/+$/, "")}/galeria/${event.slug}`;
     if (photos.length === 0) {
       mount(statusBox);
     } else if (!event.isPublished) {

@@ -53,37 +53,40 @@ function noRepeated(field: string, message: string) {
 
 // ─── Entrada ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** PUT /admin/site: todos los campos de la tabla. taxId, registryInfo y orgImageId valen null si faltan. */
+/**
+ * PUT /admin/site: todos los campos de la tabla, y todos opcionales. Uno que falta, llega null o llega vacío se
+ * guarda como null: la web no enseña ese dato (o usa el suyo de reserva).
+ */
 export const siteInputSchema = z.strictObject({
-  name: zShort(),
-  legalName: zShort(),
-  url: zUrl(),
-  city: zShort(),
-  region: zShort(),
-  country: zShort().refine((value) => /^[A-Z]{2}$/.test(value), BAD_COUNTRY),
-  locale: zShort().refine((value) => /^[a-z]{2}-[A-Z]{2}$/.test(value), BAD_LOCALE),
-  tagline: zShort(),
-  shortDescription: zLong(),
+  name: zNullable(zShort()),
+  legalName: zNullable(zShort()),
+  url: zNullable(zUrl()),
+  city: zNullable(zShort()),
+  region: zNullable(zShort()),
+  country: zNullable(zShort().refine((value) => /^[A-Z]{2}$/.test(value), BAD_COUNTRY)),
+  locale: zNullable(zShort().refine((value) => /^[a-z]{2}-[A-Z]{2}$/.test(value), BAD_LOCALE)),
+  tagline: zNullable(zShort()),
+  shortDescription: zNullable(zLong()),
   taxId: zNullable(zShort()),
   registryInfo: zNullable(zLong()),
-  street: zShort(),
-  postalCode: zShort(),
-  lat: zCoordinate(90, BAD_LAT),
-  lng: zCoordinate(180, BAD_LNG),
-  phone: zShort(),
-  email: zEmail(),
-  bookingEmail: zEmail(),
-  privateEmail: zEmail(),
-  openingHoursText: zShort(),
-  capacity: zInteger(),
-  minAge: zInteger({ max: 99 }),
-  defaultTicketProvider: zTicketProvider,
-  priceRange: zShort({ max: 10 }),
+  street: zNullable(zShort()),
+  postalCode: zNullable(zShort()),
+  lat: zCoordinate(90, BAD_LAT).nullable().optional(),
+  lng: zCoordinate(180, BAD_LNG).nullable().optional(),
+  phone: zNullable(zShort()),
+  email: zNullable(zEmail()),
+  bookingEmail: zNullable(zEmail()),
+  privateEmail: zNullable(zEmail()),
+  openingHoursText: zNullable(zShort()),
+  capacity: zInteger().nullable().optional(),
+  minAge: zInteger({ max: 99 }).nullable().optional(),
+  defaultTicketProvider: zTicketProvider.nullable().optional(),
+  priceRange: zNullable(zShort({ max: 10 })),
   orgImageId: zMediaIdOrNull(),
 });
 export type SiteInput = z.infer<typeof siteInputSchema>;
 
-/** PATCH /admin/site: los mismos campos, todos opcionales; null solo en taxId, registryInfo y orgImageId. */
+/** PATCH /admin/site: los mismos campos; uno que falta no se toca, y null (o vacío) lo vacía. */
 export const sitePatchSchema = siteInputSchema.partial();
 export type SitePatch = z.infer<typeof sitePatchSchema>;
 
@@ -147,44 +150,44 @@ const openingHoursGroupSchema = z.object({
 });
 export type OpeningHoursGroupOut = z.infer<typeof openingHoursGroupSchema>;
 
-/** GET /site: la forma de SITE (src/content/site.ts de la web) más lo que SITE no tenía. */
+/** GET /site: la forma de SITE (src/content/site.ts de la web) más lo que SITE no tenía. Un dato sin rellenar es null. */
 export const publicSiteSchema = z.object({
-  name: z.string(),
-  legalName: z.string(),
-  url: z.string(),
-  city: z.string(),
-  region: z.string(),
-  country: z.string(),
-  locale: z.string(),
-  tagline: z.string(),
-  shortDescription: z.string(),
+  name: z.string().nullable(),
+  legalName: z.string().nullable(),
+  url: z.string().nullable(),
+  city: z.string().nullable(),
+  region: z.string().nullable(),
+  country: z.string().nullable(),
+  locale: z.string().nullable(),
+  tagline: z.string().nullable(),
+  shortDescription: z.string().nullable(),
   address: z
     .object({
-      street: z.string(),
-      postalCode: z.string(),
-      city: z.string(),
-      region: z.string(),
-      country: z.string(),
+      street: z.string().nullable(),
+      postalCode: z.string().nullable(),
+      city: z.string().nullable(),
+      region: z.string().nullable(),
+      country: z.string().nullable(),
     })
     .describe("Ciudad, región y país repiten los del sitio"),
-  geo: z.object({ lat: z.number(), lng: z.number() }),
-  phone: z.string(),
-  email: z.string(),
-  bookingEmail: z.string(),
-  privateEmail: z.string(),
+  geo: z.object({ lat: z.number(), lng: z.number() }).nullable().describe("null si falta la latitud o la longitud"),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+  bookingEmail: z.string().nullable(),
+  privateEmail: z.string().nullable(),
   openingHours: z
     .array(openingHoursGroupSchema)
     .describe("Los días con el mismo horario, agrupados; los grupos, por su primer día"),
-  openingHoursText: z.string(),
-  capacity: z.number().int(),
-  minAge: z.number().int(),
+  openingHoursText: z.string().nullable(),
+  capacity: z.number().int().nullable(),
+  minAge: z.number().int().nullable(),
   socials: z
     .partialRecord(z.enum(SOCIAL_NETWORKS), z.string())
     .describe("La URL de cada red activa, por red y en su orden; las inactivas no salen"),
-  defaultTicketProvider: z.enum(TICKET_PROVIDERS),
+  defaultTicketProvider: z.enum(TICKET_PROVIDERS).nullable(),
   taxId: z.string().nullable(),
   registryInfo: z.string().nullable(),
-  priceRange: z.string(),
+  priceRange: z.string().nullable(),
   orgImage: mediaSchema.nullable().describe("Imagen del club para buscadores"),
   socialLinks: z
     .array(z.object({ network: z.enum(SOCIAL_NETWORKS), label: z.string(), url: z.string() }))
@@ -197,30 +200,30 @@ export type PublicSiteOut = z.infer<typeof publicSiteSchema>;
 
 /** GET y PUT /admin/site: los campos de la tabla tal como están guardados, con la imagen desplegada. */
 export const adminSiteSchema = z.object({
-  name: z.string(),
-  legalName: z.string(),
-  url: z.string(),
-  city: z.string(),
-  region: z.string(),
-  country: z.string(),
-  locale: z.string(),
-  tagline: z.string(),
-  shortDescription: z.string(),
+  name: z.string().nullable(),
+  legalName: z.string().nullable(),
+  url: z.string().nullable(),
+  city: z.string().nullable(),
+  region: z.string().nullable(),
+  country: z.string().nullable(),
+  locale: z.string().nullable(),
+  tagline: z.string().nullable(),
+  shortDescription: z.string().nullable(),
   taxId: z.string().nullable(),
   registryInfo: z.string().nullable(),
-  street: z.string(),
-  postalCode: z.string(),
-  lat: z.number(),
-  lng: z.number(),
-  phone: z.string(),
-  email: z.string(),
-  bookingEmail: z.string(),
-  privateEmail: z.string(),
-  openingHoursText: z.string(),
-  capacity: z.number().int(),
-  minAge: z.number().int(),
-  defaultTicketProvider: z.enum(TICKET_PROVIDERS),
-  priceRange: z.string(),
+  street: z.string().nullable(),
+  postalCode: z.string().nullable(),
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+  bookingEmail: z.string().nullable(),
+  privateEmail: z.string().nullable(),
+  openingHoursText: z.string().nullable(),
+  capacity: z.number().int().nullable(),
+  minAge: z.number().int().nullable(),
+  defaultTicketProvider: z.enum(TICKET_PROVIDERS).nullable(),
+  priceRange: z.string().nullable(),
   orgImageId: z.number().int().nullable(),
   orgImage: mediaSchema.nullable(),
   updatedAt: isoInstant,
